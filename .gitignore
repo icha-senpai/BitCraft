@@ -578,3 +578,6 @@ fmod_editor.log
 !Assets/Plugins/Facepunch.Steamworks/**/*
 
 .rumbagh/
+
+# Keep local legal documents out of the repository.
+/Legal/
