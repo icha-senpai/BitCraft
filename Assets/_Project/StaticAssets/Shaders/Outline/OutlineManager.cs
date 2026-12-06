@@ -27,8 +27,7 @@ public class OutlineManager : MonoBehaviour
         public uint OriginalRenderMask;
     }
 
-    // Outlines are drawn by Linework (Asset Store, not redistributable). Without it (BITCRAFT_LINEWORK undefined)
-    // objects are still moved onto the outline rendering layers, but no outline is drawn.
+    // Both the open URP pass and optional Linework use these rendering layers.
 #if BITCRAFT_LINEWORK
     [SerializeField] [RenderingLayerMask] private uint outlineLayer;
     [FormerlySerializedAs("submergedOutlineLayer")]
@@ -63,8 +62,18 @@ public class OutlineManager : MonoBehaviour
 
     public static void SetOutline(OutlineMode outlineMode, List<IOutline> outlines)
     {
-        _instance.SetOutlineInternal(outlineMode, outlines);
+        if (_instance)
+            _instance.SetOutlineInternal(outlineMode, outlines);
     }
+
+#if !BITCRAFT_LINEWORK
+    internal static bool TryGetFallbackMasks(out uint depthTested, out uint throughGeometry)
+    {
+        depthTested = _instance ? _instance.outlineLayer : 0;
+        throughGeometry = _instance ? _instance.noDepthTestOutlineLayer : 0;
+        return _instance && _highlightEnabled && HighlightLookupEntries.Count > 0;
+    }
+#endif
 
     private void Awake()
     {
@@ -74,12 +83,23 @@ public class OutlineManager : MonoBehaviour
         _currentOutlines = new List<IOutline>();
     }
 
+    private void OnDestroy()
+    {
+        if (_instance != this)
+            return;
+
+        SetHighlight(false);
+        _instance = null;
+        HighlightLookupEntries.Clear();
+    }
+
     private void SetOutlineInternal(OutlineMode outlineMode, List<IOutline> outlines)
     {
         if (CameraController.Instance.ShowingMap ||
             !CameraManager.InGame)
         {
             SetHighlight(false);
+            _currentOutlines.Clear();
             return;
         }
 

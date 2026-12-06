@@ -173,8 +173,8 @@ Material:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _ColorDim: {r: 0.5188679, g: 0.48477933, b: 0.43810073, a: 1}
     - _ColorDimCurve: {r: 0.85023, g: 0.85034, b: 0.8504499, a: 0.85056}
-    - _ColorDimExtra: {r: 0, g: 0, b: 0, a: 1}
-    - _ColorDimSteps: {r: 0, g: 0, b: 0, a: 1}
+    - _ColorDimExtra: {r: 0.62, g: 0.62, b: 0.62, a: 1}
+    - _ColorDimSteps: {r: 0.48, g: 0.46, b: 0.43, a: 1}
     - _ColorGradient: {r: 0.4056604, g: 0.4056604, b: 0.4056604, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _FlatRimColor: {r: 0.6509434, g: 0.6509434, b: 0.6509434, a: 1}

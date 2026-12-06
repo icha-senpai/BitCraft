@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
@@ -198,6 +199,41 @@ namespace BitCraft
             };
 
             return await taskCompletionSource.Task;
+        }
+
+        public static bool IsLocalApiServer =>
+            Uri.TryCreate(UserPrefs.ApiServerUrl, UriKind.Absolute, out var uri) &&
+            uri.IsLoopback && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
+        public static async Task<bool> IsLocalHexiteAvailable()
+        {
+            if (!IsLocalApiServer)
+                return false;
+
+            using var request = UnityWebRequest.Get($"{UserPrefs.ApiServerUrl}/hexite-exchange/local-claim");
+            await SendLocalHexiteRequest(request);
+            return request.responseCode == 204;
+        }
+
+        public static async Task<bool> ClaimLocalHexite(int itemId)
+        {
+            if (!IsLocalApiServer)
+                return false;
+
+            using var request = UnityWebRequest.Post(
+                $"{UserPrefs.ApiServerUrl}/hexite-exchange/local-claim?itemId={itemId}", new WWWForm());
+            request.SetRequestHeader("Authorization", $"Bearer {UserPrefs.AuthToken}");
+            await SendLocalHexiteRequest(request);
+            return request.responseCode == 204;
+        }
+
+        private static Task SendLocalHexiteRequest(UnityWebRequest request)
+        {
+            request.timeout = 12;
+            request.redirectLimit = 0;
+            var completion = new TaskCompletionSource<bool>();
+            request.SendWebRequest().completed += _ => completion.TrySetResult(true);
+            return completion.Task;
         }
 
         public static async Task<APIResponse<bool>> ItemPurchaseStart(string authToken, int itemId, string language)

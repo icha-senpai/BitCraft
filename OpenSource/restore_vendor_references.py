@@ -26,7 +26,9 @@ def main():
     if not undo:
         vendors = [l.strip() for l in open(os.path.join(HERE, "publish-exclude.txt"))
                    if l.strip() and not l.startswith("#")]
-        missing = [v for v in vendors if not os.path.exists(os.path.join(ROOT, v))]
+        # Amplify remains excluded from publishing but is no longer used by the prefabs.
+        missing = [v for v in vendors
+                   if v != "Assets/AmplifyImpostors" and not os.path.exists(os.path.join(ROOT, v))]
         if missing:
             print("These third-party packages are not in the project yet:")
             for m in missing:

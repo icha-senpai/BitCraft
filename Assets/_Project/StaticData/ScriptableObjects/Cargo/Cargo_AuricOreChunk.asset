@@ -22,7 +22,7 @@ MonoBehaviour:
   secondaryKnowledge: {fileID: 0}
   groundModelAssetName: Cargo/TinOreChunk
   carriedModelAssetName: Cargo/Carried/CargoPackDefault
-  iconAssetName: GeneratedIcons/Cargo/PyreliteOreChunk
+  iconAssetName: GeneratedIcons/Other/AuricOreVein
   movementModifier: 0
   blocksPath: 0
   onDestroyYieldCargos: []

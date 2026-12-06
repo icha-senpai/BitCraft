@@ -2,15 +2,6 @@
   "_comment": "Our modifications to paid/vendor packages, stored as patches against the vendor version we imported. Regenerate with generate_patches.py; apply/verify from Unity via Tools > Vendor Patches.",
   "packages": [
     {
-      "name": "AmplifyImpostors",
-      "folder": "Assets/AmplifyImpostors",
-      "vendor": "Amplify Creations - Amplify Impostors",
-      "baseline": "2a0b69d602",
-      "files": ["Plugins/EditorResources/Shaders/Runtime/AmplifyImpostors.cginc",
-                "Plugins/EditorResources/Shaders/Runtime/AmplifyImpostorsConfig.cginc",
-                "Plugins/EditorResources/Shaders/Runtime/OctahedronImpostorURP.shader"]
-    },
-    {
       "name": "AtmosphericHeightFog",
       "folder": "Assets/BOXOPHOBIC",
       "vendor": "BOXOPHOBIC - Atmospheric Height Fog",

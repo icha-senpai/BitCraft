@@ -102,7 +102,7 @@ namespace BitCraft.UI.Randy
             return false;
         }
 
-        public static bool CanOverride(CollectibleDesc desc) => CanOverride(desc.CollectibleType);
+        public static bool CanOverride(CollectibleDesc desc) => desc != null && CanOverride(desc.CollectibleType);
         public static bool CanOverride(CollectibleType type) => type is CollectibleType.Hair or CollectibleType.Mask or CollectibleType.MaskPattern
             or CollectibleType.FaceAccessory or CollectibleType.FacialHair or CollectibleType.HairColor or CollectibleType.BodyColor or CollectibleType.ClothesHead
             or CollectibleType.ClothesBelt or CollectibleType.ClothesTorso or CollectibleType.ClothesArms
@@ -157,11 +157,7 @@ namespace BitCraft.UI.Randy
             _spawnStackCount = 0;
 
             EquipmentRendering.RenderEquipment(PlayerState.EquipmentSlots.ToArray(), VaultState, Overrides, 0, Sappy.IncreaseSpawnStack, Sappy.DecreaseSpawnStack);
-
-            if (_spawnStackCount == 0)
-            {
-                Render();
-            }
+            Render();
         }
 
         [SapTarget]

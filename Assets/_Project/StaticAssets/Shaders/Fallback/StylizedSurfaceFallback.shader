@@ -23,6 +23,7 @@ Shader "BitCraft/Fallback/Stylized Surface"
         _SelfShadingSizeExtra ("Self Shading Size (Extra)", Range(0, 1)) = 0.6
         _ShadowEdgeSizeExtra ("Shadow Edge Size (Extra)", Range(0, 0.5)) = 0.05
         [Toggle(DR_SPECULAR_ON)] _SpecularEnabled ("Enable Specular", Int) = 0
+        [NoScaleOffset] _SpecularMap_ST ("Specular Mask (R)", 2D) = "white" {}
         [HDR] _FlatSpecularColor ("Specular Color", Color) = (0.85, 0.85, 0.85, 1)
         _FlatSpecularSize ("Specular Size", Range(0, 1)) = 0.1
         _FlatSpecularEdgeSmoothness ("Specular Edge Smoothness", Range(0, 1)) = 0
@@ -76,6 +77,7 @@ Shader "BitCraft/Fallback/Stylized Surface"
         TEXTURE2D(_CelCurveTexture); SAMPLER(sampler_CelCurveTexture);
         TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
         TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
+        TEXTURE2D(_SpecularMap_ST); SAMPLER(sampler_SpecularMap_ST);
 
         half SampleAlpha(float2 uv)
         {
@@ -200,9 +202,14 @@ Shader "BitCraft/Fallback/Stylized Surface"
 
                 float3 viewDir = normalize(GetWorldSpaceViewDir(input.positionWS));
                 #if defined(DR_SPECULAR_ON)
-                    half ndoth = saturate(dot(normalWS, normalize(light.direction + viewDir)));
-                    half specThreshold = 1 - _FlatSpecularSize;
-                    color += _FlatSpecularColor.rgb * smoothstep(specThreshold - _FlatSpecularEdgeSmoothness * 0.5, specThreshold + 0.0001, ndoth) * step(0, ndotl);
+                    float ndoth = saturate(dot(normalWS, SafeNormalize(light.direction + viewDir)));
+                    float width = 1.0 - _FlatSpecularSize;
+                    float edge = max(_FlatSpecularEdgeSmoothness * 0.1, 0.0001);
+                    float highlight = pow(max(ndoth, 0.0001), 100.0 * width * width);
+                    float mask = SAMPLE_TEXTURE2D(_SpecularMap_ST, sampler_SpecularMap_ST, input.uv).r;
+                    // The legacy material slot stores a mask, not emission from the whole surface.
+                    float amount = smoothstep(0.5 - edge, 0.5 + edge, highlight) * saturate(mask) * step(0, ndotl);
+                    color = lerp(color, _FlatSpecularColor.rgb, amount);
                 #endif
                 #if defined(DR_RIM_ON)
                     half rim = 1 - saturate(dot(viewDir, normalWS));

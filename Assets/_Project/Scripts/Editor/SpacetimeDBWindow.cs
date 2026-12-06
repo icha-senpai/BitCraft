@@ -170,7 +170,7 @@ public class SpacetimeDBWindow : EditorWindow
         ServerSetupWindow.StartWorldMapClient_Environment(EditorPrefs.GetString("SpacetimeModuleName"));
     }
 
-    public static void InternalCallReducer(string reducerName, object[] args, string host = null, string moduleName = null)
+    public static void InternalCallReducer(string reducerName, object[] args, string host = null, string moduleName = null, string authToken = null)
     {
         if (string.IsNullOrEmpty(host))
         {
@@ -182,16 +182,16 @@ public class SpacetimeDBWindow : EditorWindow
             moduleName = GetDatabase();
         }
 
-        string authToken;
-        try
+        if (authToken == null)
         {
-            authToken = BitCraft.UserPrefs.AuthToken;
-        }
-        catch
-        {
-            // TODO: this keeps firing, something about authtoken loading may be broken.
-            authToken = null;
-            Debug.LogWarning("Failed to load auth token. New identity will be generated");
+            try
+            {
+                authToken = BitCraft.UserPrefs.AuthToken;
+            }
+            catch
+            {
+                Debug.LogWarning("Failed to load auth token. New identity will be generated");
+            }
         }
 
         blockingQueue.Add(new ReducerCall

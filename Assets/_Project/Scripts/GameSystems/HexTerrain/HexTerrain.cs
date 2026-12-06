@@ -295,6 +295,7 @@ namespace BitCraft
 
                 Destroy(_waterMeshFilter.sharedMesh);
                 _waterMeshFilter.sharedMesh = mesh;
+                SetWaterBounds(_waterMeshRenderer, mesh);
                 onFinished?.Invoke();
             }, _radius);
         }
@@ -314,6 +315,19 @@ namespace BitCraft
             Destroy(_lowDetailTerrainMeshFilter.sharedMesh);
             _lowDetailTerrainMeshFilter.sharedMesh = lowDetailMesh;
             _lowDetailWaterMeshFilter.sharedMesh = lowDetailMesh;
+            SetWaterBounds(_lowDetailWaterMeshRenderer, lowDetailMesh);
+        }
+
+        private static void SetWaterBounds(MeshRenderer renderer, Mesh mesh)
+        {
+            // The CPU mesh is flat; vertices are displaced to signed 16-bit water levels on the GPU.
+            var bounds = mesh.bounds;
+            var min = bounds.min;
+            var max = bounds.max;
+            min.y = short.MinValue + WATER_VISUAL_OFFSET;
+            max.y = short.MaxValue + WATER_VISUAL_OFFSET;
+            bounds.SetMinMax(min, max);
+            renderer.localBounds = bounds;
         }
 
         private void RenderEntities()

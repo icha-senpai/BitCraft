@@ -20,7 +20,7 @@ MonoBehaviour:
   convertToOnDurabilityZero: {fileID: 0}
   secondaryKnowledge: {fileID: 0}
   modelAssetName: 
-  iconAssetName: GeneratedIcons/Items/AurumiteOre
+  iconAssetName: GeneratedIcons/Other/GeneratedIcons/Items/PyreliteOre
   tier: 2
   tag: Ore Output
   rarity: 1

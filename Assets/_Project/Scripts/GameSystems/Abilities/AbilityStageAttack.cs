@@ -1,3 +1,4 @@
+using BitCraft;
 using BitCraft.Combat;
 using BitCraft.Spacetime;
 using BitCraft.UI.Randy;
@@ -60,21 +61,24 @@ public class AbilityStageAttack : AbilityBase
 
     protected override void Execute()
     {
+        var canHuntWhileMoving = CombatManager.CanHuntWhileMoving(EnemyEntityId);
         var baseActionType = Player.Local.BaseActionState.ActionType;
-        if (baseActionType != PlayerActionType.None &&
-            !BitCraft.WasdController.IsMoving && (baseActionType == PlayerActionType.PlayerMove || baseActionType == PlayerActionType.DeployableMove))
+        if (!canHuntWhileMoving && !WasdController.IsMoving &&
+            (baseActionType == PlayerActionType.PlayerMove || baseActionType == PlayerActionType.DeployableMove))
         {
             RequestManager.Shared.PlayerCancel();
         }
 
+        var keepCurrentMovement = canHuntWhileMoving &&
+            (PlayerActionController.Shared.HoldMove || (Player.Local.Deployable?.IsMoving ?? Player.Local.IsMoving));
         CombatManager.UnstageCurrent();
-        CombatManager.AutomaticApproach = !BitCraft.WasdController.IsMoving;
+        CombatManager.AutomaticApproach = !WasdController.IsMoving && !keepCurrentMovement;
         CombatManager.Start();
     }
 
     public override ContextualEntry ToContextual()
     {
-        return CreateContextual(interruptMove: !BitCraft.WasdController.IsMoving, priority: 1000);
+        return CreateContextual(interruptMove: !WasdController.IsMoving && !CombatManager.CanHuntWhileMoving(EnemyEntityId), priority: 1000);
     }
 
     #region ActionBar

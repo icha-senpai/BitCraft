@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 858149393970017946}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.89, z: 0}
+  m_LocalPosition: {x: 0, y: 6.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -138,7 +138,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 697e6438006c34da3936cf665cbf93ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _animator: {fileID: 5520883826032039809}
+  _animator: {fileID: 0}
   TargetMarker: {fileID: 3864636641872502356}
   AggressiveMarker: {fileID: 8172284591349272254}
   _attackModeCollider: {fileID: 8896672878785137114}
@@ -146,7 +146,7 @@ MonoBehaviour:
   _awareRandomAnims: 0
   _minRandomAnimDelay: 1
   _maxRandomAnimDelay: 15
-  <TargetTransform>k__BackingField: {fileID: 0}
+  <TargetTransform>k__BackingField: {fileID: 2027953072486241074}
 --- !u!114 &2308021315732706847
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -159,7 +159,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2364ee8ef3f44d9cb875ebf94ec05c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _animator: {fileID: 5520883826032039809}
+  _animator: {fileID: 0}
   _speedParameter: Forward
   _turnParameter: Turn
   _turnNormalizingValue: 0
@@ -476,9 +476,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3713744508738562232}
-  - component: {fileID: 7409046340092111886}
   m_Layer: 0
-  m_Name: practiceDummy (placeholder)
+  m_Name: Wooden Dummy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -919,24 +918,6 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &7409046340092111886
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3713744508738663576}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 96b3278c4b232aa4cb6e24091cae8926, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  sfx: {fileID: 11400000, guid: 4c5721d3eab79c5409ffe37aded09383, type: 2}
-  footstepAudio:
-    animAudio: {fileID: 7409046340092111886}
-    footTransforms: []
-    feetCenter: {x: 0, y: 0, z: 0}
-    footstepTriggerHeight: 0.1
 --- !u!1001 &4688099005300966802
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -42,6 +42,13 @@ builder.Services.AddScoped<WebsiteUserService>();
 builder.Services.AddHttpClient<SupportPortalService>();
 
 var appSettings = builder.Configuration.Get<AppSettings>()!;
+var enableLocalFreeHexite = builder.Environment.IsDevelopment() && appSettings.EnableLocalFreeHexite;
+if (enableLocalFreeHexite)
+{
+    builder.Services.AddHttpClient<LocalHexiteExchangeService>()
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
+}
+
 if (appSettings.EnableEmailAuthentication)
 {
     builder.Services.AddSendGrid(options => options.ApiKey = appSettings.SendGridApiKey);
@@ -147,6 +154,14 @@ app.MapPost("hexite-exchange/item-purchase-start", async (string authToken, int 
 app.MapPost("hexite-exchange/item-purchase-finish", async (ulong orderId, bool hasAuthorized, HexiteExchangeService hexiteExchangeService) => await hexiteExchangeService.ItemPurchaseFinish(orderId, hasAuthorized))
     .WithName("ItemPurchaseFinish")
     .WithOpenApi();
+
+if (enableLocalFreeHexite)
+{
+    app.MapGet("hexite-exchange/local-claim", (HttpContext context) =>
+        LocalHexiteExchangeService.IsLocal(context) ? Results.NoContent() : Results.NotFound());
+    app.MapPost("hexite-exchange/local-claim", (HttpContext context, int itemId, LocalHexiteExchangeService service) =>
+        service.ClaimAsync(context, itemId));
+}
 
 app.MapPost("website-user/update-email", async (string email, string accessCode, string authTicket, WebsiteUserService websiteUserService) => await websiteUserService.ChangeEmail(email, accessCode, authTicket))
     .WithName("UpdateEmail")

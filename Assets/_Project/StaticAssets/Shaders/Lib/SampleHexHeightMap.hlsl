@@ -38,8 +38,9 @@ float sampleWaterHeightMap_float(float3 samplePosition, SamplerState s) {
     float2 coordinates = positionToCoordinates(samplePosition);
     float2 offset = toOffset(coordinates);
     float2 uv = terrainMapUV(offset, _HexHeightMap_TexelSize.xy);
-    half value = SAMPLE_TEXTURE2D_LOD(_HexHeightMap, s, float4(uv, 0, 0), 0).x * terrainMapValid(offset, _HexHeightMap_TexelSize.xy); // Convert unsigned to signed 2's complement
-    int ivalue = value * 65535;
+    float value = SAMPLE_TEXTURE2D_LOD(_HexHeightMap, s, uv, 0).x * terrainMapValid(offset, _HexHeightMap_TexelSize.xy);
+    // Preserve all 16 bits before decoding the signed water level.
+    int ivalue = (int)round(value * 65535.0);
     return -(ivalue & 32768) + (ivalue & ~32768);
 }
 

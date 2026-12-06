@@ -11,7 +11,7 @@ Those packages are not in the public repository (`publish-exclude.txt`), so each
 Generated with `find_vendor_references.py`, which scans every tracked text asset outside the excluded folders for GUIDs that belong to excluded files (scripts excluded; those are covered by the shims and `#if` guards).
 
 | Vendor asset | Our files referencing it | Example | Public build |
-|---|---:|---|---|
+| --- | ---: | --- | --- |
 | `Assets/FlatKit/[Render Pipeline] URP/Water/Textures/water_texture_16_2.png` | 2 | `Assets/_Project/StaticAssets/InProgress/HexiteMeteorDeposit/3d/materials/largeMeteor/hexiteMeteorA.mat` | Open replacement: `FlatKit_water_texture_16_2.png` (cells) |
 | `Assets/FlatKit/[Render Pipeline] URP/Water/Textures/water_texture_16_3.png` | 3 | `Assets/_Project/StaticAssets/InProgress/HexiteMeteorDeposit/3d/materials/largeMeteor/hexiteMeteorB.mat` | Open replacement: `FlatKit_water_texture_16_3.png` (cells) |
 | `Assets/GPUInstancer/Demos/_SharedResources/Textures/smoke.tif` | 4 | `Assets/DustParticle 2.mat` | Open replacement: `GPUInstancer_smoke.png` (puff) |
@@ -51,8 +51,6 @@ Generated with `find_vendor_references.py`, which scans every tracked text asset
 | `Assets/_Project/StaticAssets/Staggart Grass/_Demo/DemoAssets/Textures/SGS_TerrainDirt_Normals.png` | 5 | `Assets/_Project/StaticAssets/Biome Assets/Jungle/3D/materials/JungleIvyVines.mat` | Open replacement: `StaggartGrass_SGS_TerrainDirt_Normals.png` (normal) |
 | `Assets/Stylized Water For URP/Shaders/Libraries/Surface and Lighting/Main Light.shadersubgraph` | 4 | `Assets/_Project/StaticAssets/Shaders/bitcraft_leaf.shadergraph` | Replaced by our own Shaders/Lib/OpenReplacements/Main Light.shadersubgraph (private too). |
 | `Packages/dev.ameye.linework/Runtime/Common/Shaders/Outline Color.shadersubgraph` | 6 | `Assets/_Project/StaticAssets/Shaders/Character/Character Cel Shader.shadergraph` | Replaced by our own Shaders/Lib/OpenReplacements/Outline Color.shadersubgraph (private too). |
-| `Assets/AmplifyImpostors/Plugins/EditorResources/Presets/StandardURP.asset` | 1 | `Assets/_Project/StaticAssets/_AddressedAssets/Prefabs/GameResources/Log_Impostor.asset` | Editor-only bake preset; missing reference is harmless. |
-| `Assets/AmplifyImpostors/Plugins/EditorResources/Shaders/Runtime/OctahedronImpostorURP.shader` | 1 | `Assets/_Project/StaticAssets/_AddressedAssets/Prefabs/GameResources/Log_Impostor.asset` | Impostor materials → Invisible fallback: distant tree impostor LODs are not drawn. |
 | `Assets/BOXOPHOBIC/Atmospheric Height Fog/Core/Resources/Height Fog Global.shader` | 3 | `Assets/_Project/Scenes/Character Viewer.unity` | Embedded fog materials → Invisible fallback (no height fog). |
 | `Assets/BOXOPHOBIC/Atmospheric Height Fog/Core/Resources/Height Fog Preset.shader` | 3 | `Assets/_Project/Scenes/Character Viewer.unity` | Embedded fog materials → Invisible fallback (no height fog). |
 | `Assets/FlatKit/Shaders/StylizedSurface/StylizedSurface.shader` | 904 | `Assets/_Project/StaticAssets/Biome Assets/Autumn Forest/3D/Materials/Flax_Log_a_Mat.mat` | Editor material preset only; harmless. |

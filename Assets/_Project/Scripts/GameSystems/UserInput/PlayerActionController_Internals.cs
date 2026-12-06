@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using BitCraft;
+using BitCraft.Combat;
 using BitCraft.UI;
 using UnityEngine;
 using BitCraft.Spacetime;
@@ -275,6 +276,11 @@ public partial class PlayerActionController : MonoBehaviour
 
         if (WasdController.IsMoving && type != ActionType.Target)
         {
+            if (type == ActionType.ActionOrMove && CombatManager.CanHuntWhileMoving(MouseHover.HoveredEntityId))
+            {
+                type = ActionType.Action;
+            }
+
             if (type != ActionType.Action)
             {
                 return null;

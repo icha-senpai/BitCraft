@@ -287,11 +287,6 @@ PrefabInstance:
       propertyPath: m_Materials.Array.data[1]
       value: 
       objectReference: {fileID: 2100000, guid: 87ea07442cf4f0f41b45bd0f755464aa, type: 2}
-    - target: {fileID: 5446707859479482365, guid: 68b5a19382643524b97abafd8ab32a31,
-        type: 3}
-      propertyPath: m_Materials.Array.data[0]
-      value: 
-      objectReference: {fileID: 4881635928899424014, guid: 403259627065c504a958caca444c1e49,
         type: 2}
     - target: {fileID: 5881033109572176351, guid: 68b5a19382643524b97abafd8ab32a31,
         type: 3}

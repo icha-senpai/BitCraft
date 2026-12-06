@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Threading.Tasks;
 using RishUI;
 using RishUI.MemoryManagement;
 using Roots;
@@ -12,8 +13,11 @@ namespace BitCraft.UI.Randy
     {
         public partial class HexiteShards : RishElement<HexiteShardsProps, HexiteShardsState>, IMountingListener
         {
+            private bool _mounted;
+
             void IMountingListener.ElementDidMount()
             {
+                _mounted = true;
                 using (ManagedContext.New())
                 {
                     var listings = new RishList<ListingInfo>();
@@ -35,9 +39,28 @@ namespace BitCraft.UI.Randy
                 }
                 
                 SteamUser.OnMicroTxnAuthorizationResponse += SteamUser_OnMicroTxnAuthorizationResponse;
+                if (ApiServerManager.IsLocalApiServer)
+                    CheckLocalExchange();
             }
             void IMountingListener.ElementWillUnmount() {
+                _mounted = false;
                 SteamUser.OnMicroTxnAuthorizationResponse -= SteamUser_OnMicroTxnAuthorizationResponse;
+            }
+
+            private async void CheckLocalExchange()
+            {
+                try
+                {
+                    var available = await ApiServerManager.IsLocalHexiteAvailable();
+                    if (_mounted)
+                        SetLocalFree(available);
+                }
+                catch (Exception exception)
+                {
+                    if (_mounted)
+                        SetLocalFree(false);
+                    UnityEngine.Debug.LogException(exception);
+                }
             }
 
             protected override Element Render()
@@ -48,10 +71,9 @@ namespace BitCraft.UI.Randy
                     listings.Add(ListingTile.Create(
                         key: (ulong)info.id,
                         className: "absolute-fill",
-#if !BITCRAFT_PRODUCTION
-                        // isDisabled: true,
-#endif
-                        // selected: State.selectedId.HasValue && State.selectedId.Value == info.id,
+                        isDisabled: (State.localFree == true && State.selectedId.HasValue) ||
+                            (ApiServerManager.IsLocalApiServer && !State.localFree.HasValue),
+                        freeLocalPack: State.localFree == true,
                         info: info,
                         rarity: listings.Count + 1,
                         action: Sappy.OnItemSelected));
@@ -65,7 +87,9 @@ namespace BitCraft.UI.Randy
                         gap: 5,
                         children: new Children
                         {
-                            State.eventBanner,
+                            State.localFree == true
+                                ? P.Create(text: "Local development: claim any shard pack for free. No Steam payment.")
+                                : State.eventBanner,
                             Roots.Grid.Create(
                                 className: "flex-grow-1",
                                 xs: listings.Count,
@@ -77,6 +101,13 @@ namespace BitCraft.UI.Randy
             [SapTarget]
             private async void OnItemSelected(ListingInfo info)
             {
+                if (State.localFree == true)
+                {
+                    if (!State.selectedId.HasValue)
+                        await ClaimLocalPack(info.id);
+                    return;
+                }
+
                 // Purchase approval happens in the Steam overlay
                 if (!SteamManager.IsOverlayEnabled())
                 {
@@ -101,6 +132,27 @@ namespace BitCraft.UI.Randy
                     UnityEngine.Debug.LogException(exception);
                     ShowErrorOverlay();
                 }
+            }
+
+            private async Task ClaimLocalPack(int itemId)
+            {
+                SetSelectedId(itemId);
+                ShowOverlay(ProcessingPaymentOverlay.Status.ClaimingLocal);
+                bool success = false;
+                try
+                {
+                    success = await ApiServerManager.ClaimLocalHexite(itemId);
+                }
+                catch (Exception exception)
+                {
+                    UnityEngine.Debug.LogException(exception);
+                }
+
+                if (!_mounted)
+                    return;
+
+                SetSelectedId(null);
+                ShowOverlay(success ? ProcessingPaymentOverlay.Status.ClaimedLocal : ProcessingPaymentOverlay.Status.LocalClaimFailed);
             }
 
             private void ShowOverlay(ProcessingPaymentOverlay.Status status)
@@ -170,6 +222,7 @@ namespace BitCraft.UI.Randy
             public Element eventBanner;
             public RishList<ListingInfo> listings;
             public int? selectedId;
+            public bool? localFree;
 
             [IgnoreComparison]
             public ulong overlayKey;

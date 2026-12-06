@@ -16,7 +16,10 @@ namespace BitCraft.UI.Randy
                 Cancelled,
                 Completed,
                 Error,
-                OverlayDisabled
+                OverlayDisabled,
+                ClaimingLocal,
+                ClaimedLocal,
+                LocalClaimFailed
             }
 
             public ProcessingPaymentOverlay()
@@ -36,7 +39,7 @@ namespace BitCraft.UI.Randy
 
             void IPropsListener.PropsDidChange()
             {
-                if (Props.status is Status.Cancelled or Status.Completed)
+                if (Props.status is Status.Cancelled or Status.Completed or Status.ClaimedLocal)
                 {
                     Timer.SetTimeout(3f, SappyProps.HideAction);
                 }
@@ -74,6 +77,22 @@ namespace BitCraft.UI.Randy
                             P.Create(text: "We may be experiencing some technical difficulty, please try again later."),
                             LargeButton.Create(label: "Ok", action: SappyProps.HideAction)
                         },
+                        Status.ClaimingLocal => new Children
+                        {
+                            H5.Create(text: "Claiming free Hexite"),
+                            LoadingSpinner.Create()
+                        },
+                        Status.ClaimedLocal => new Children
+                        {
+                            H5.Create(text: "Hexite added"),
+                            Icon.Create(size: 6, symbol: BasicIcons.Check)
+                        },
+                        Status.LocalClaimFailed => new Children
+                        {
+                            H5.Create(text: "Could not claim Hexite"),
+                            P.Create(text: "Check your shard balance and the local server before trying again."),
+                            LargeButton.Create(label: "Ok", action: SappyProps.HideAction)
+                        },
                         Status.OverlayDisabled => new Children
                         {
                             H5.Create(text: "Steam overlay required"),
@@ -85,7 +104,7 @@ namespace BitCraft.UI.Randy
             
             private void OnKeyDown(KeyDownEvent evt)
             {
-                if (evt.keyCode != KeyCode.Escape || Props.status is not (Status.Error or Status.OverlayDisabled)) return;
+                if (evt.keyCode != KeyCode.Escape || Props.status is not (Status.Error or Status.OverlayDisabled or Status.LocalClaimFailed)) return;
                 
                 HideAction();
             }

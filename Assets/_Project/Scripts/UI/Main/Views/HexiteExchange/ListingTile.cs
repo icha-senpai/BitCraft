@@ -83,7 +83,7 @@ namespace BitCraft.UI.Randy
                 };
 
                 var quantityPromotion = Props.info.baseQuantity < Props.info.quantity;
-                var pricePromotion = Props.info.basePrice > Props.info.price;
+                var pricePromotion = !Props.freeLocalPack && Props.info.basePrice > Props.info.price;
 
                 var promotionBadge = quantityPromotion || pricePromotion
                     ? PromotionBadge.Create(
@@ -181,7 +181,9 @@ namespace BitCraft.UI.Randy
                                                 },
                                                 radius: 1,
                                                 unaffectedByLighting: true,
-                                                children: CreatePrice(Props.info.price, priceInShards, false))
+                                                children: Props.freeLocalPack
+                                                    ? H4.Create(text: "Free")
+                                                    : CreatePrice(Props.info.price, priceInShards, false))
                                         })
                                 }),
                             content: Div.Create(
@@ -315,6 +317,7 @@ namespace BitCraft.UI.Randy
             public VisualAttributes attributes;
 
             public bool isDisabled;
+            public bool freeLocalPack;
             public ListingInfo info;
 
             public Rarity? rarity;

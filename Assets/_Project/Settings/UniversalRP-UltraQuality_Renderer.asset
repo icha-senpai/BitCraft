@@ -106,7 +106,8 @@ MonoBehaviour:
   - {fileID: 2981627905570889800}
   - {fileID: 7832874121593692656}
   - {fileID: 9035537096924075115}
-  m_RendererFeatureMap: 2dabd006b913649cf28a4f48c1eaf7b848e0f163c8de6029f021f16383f5b36c6b1406091ead647d
+  - {fileID: 7793216471013202551}
+  m_RendererFeatureMap: 2dabd006b913649cf28a4f48c1eaf7b848e0f163c8de6029f021f16383f5b36c6b1406091ead647d771a77141711276c
   m_UseNativeRenderPass: 0
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   xrSystemData: {fileID: 11400000, guid: 60e1133243b97e347b653163a8c01b64, type: 2}
@@ -173,19 +174,6 @@ MonoBehaviour:
       normalBlend: 0
   m_CopyDepthPS: {fileID: 4800000, guid: d6dae50ee9e1bfa4db75f19f99355220, type: 3}
   m_DBufferClear: {fileID: 4800000, guid: f056d8bd2a1c7e44e9729144b4c70395, type: 3}
---- !u!114 &7341297581483181466
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4547ecdaa8f4b45418480f0282225415, type: 3}
-  m_Name: NewOutlineRenderFeature
-  m_EditorClassIdentifier: 
-  m_Active: 1
 --- !u!114 &7832874121593692656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -199,6 +187,20 @@ MonoBehaviour:
   m_Name: DebugRenderFeature
   m_EditorClassIdentifier: 
   m_Active: 1
+--- !u!114 &7793216471013202551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14651bf0f71941de979f34e941353fbc, type: 3}
+  m_Name: BitCraft Fallback Hover Outline
+  m_EditorClassIdentifier:
+  m_Active: 1
+  maskShader: {fileID: 4800000, guid: fa87c579a630475ab28965c59ce8332c, type: 3}
 --- !u!114 &9035537096924075115
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -11,6 +11,7 @@ Shader "BitCraft/Fallback/Stylized Grass"
         _Cutoff ("Alpha Cutoff", Range(0, 1)) = 0.5
         [MaterialEnum(Both,0,Front,1,Back,2)] _Cull ("Render faces", Float) = 0
         [MainColor] _BaseColor ("Color", Color) = (0.49, 0.89, 0.12, 1)
+        [ToggleUI] _HueVariationKwToggle ("Use Hue Variation", Float) = 1
         _HueVariation ("Hue Variation (Alpha = Intensity)", Color) = (1, 0.63, 0, 0.15)
         [Toggle] _UseHexTerrainColor ("Use HexTerrain Color", Float) = 1
         _ColorMapStrength ("Colormap Strength", Range(0, 1)) = 0
@@ -117,7 +118,7 @@ Shader "BitCraft/Fallback/Stylized Grass"
 
                 half mask = input.color.r;
                 half3 albedo = tex.rgb * _BaseColor.rgb;
-                albedo = lerp(albedo, _HueVariation.rgb, input.objectRand * _HueVariation.a);
+                albedo = lerp(albedo, _HueVariation.rgb, saturate(_HueVariationKwToggle) * input.objectRand * _HueVariation.a);
                 albedo *= lerp(1 - _OcclusionStrength, 1, mask);
                 albedo *= 1 - input.objectRand * _VertexDarkening;
 

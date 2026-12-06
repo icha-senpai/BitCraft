@@ -21,7 +21,7 @@ MonoBehaviour:
   convertToOnDurabilityZero: {fileID: 0}
   secondaryKnowledge: {fileID: 0}
   modelAssetName: 
-  iconAssetName: Items/CrushedCopperOre
+  iconAssetName: GeneratedIcons/Other/GeneratedIcons/Items/ArgentOre
   tier: -1
   tag: Crushed Precious Metal Ore
   rarity: 4

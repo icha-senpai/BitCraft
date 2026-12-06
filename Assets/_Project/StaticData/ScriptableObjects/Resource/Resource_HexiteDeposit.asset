@@ -19,7 +19,7 @@ MonoBehaviour:
   description: 
   rarity: 1
   modelAssetName: Resources/GiantHexiteDeposit
-  iconAssetName: GeneratedIcons/Other/GeneratedIcons/Other/ArgentOre
+  iconAssetName: GeneratedIcons/Other/HexiteMeteor
   flattenable: 0
   maxHealth: 500
   ignoreDamage: 0

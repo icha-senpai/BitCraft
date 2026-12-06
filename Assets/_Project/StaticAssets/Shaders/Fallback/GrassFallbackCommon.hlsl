@@ -7,6 +7,7 @@
 CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST;
     half4 _BaseColor, _HueVariation;
+    half _HueVariationKwToggle;
     half _Cutoff, _UseHexTerrainColor, _ColorMapStrength, _ColorMapHeight, _OcclusionStrength, _VertexDarkening;
     half _TranslucencyDirect, _FadeOut;
     half _WindAmbientStrength, _WindSpeed, _WindVertexRand, _WindObjectRand, _WindSwinging;

@@ -150,7 +150,8 @@ MonoBehaviour:
   - {fileID: -1584827990588245739}
   - {fileID: 5533473027692997538}
   - {fileID: -4289396282151567969}
-  m_RendererFeatureMap: 35f095e36a195cc2ded27ba96e68b2c11539e4de568f01eaa2abd8ad66d8ca4c9f7d79bdce0079c4
+  - {fileID: 7793216471013202551}
+  m_RendererFeatureMap: 35f095e36a195cc2ded27ba96e68b2c11539e4de568f01eaa2abd8ad66d8ca4c9f7d79bdce0079c4771a77141711276c
   m_UseNativeRenderPass: 0
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   xrSystemData: {fileID: 11400000, guid: 60e1133243b97e347b653163a8c01b64, type: 2}
@@ -207,7 +208,7 @@ MonoBehaviour:
   m_Name: DebugRenderFeature
   m_EditorClassIdentifier: 
   m_Active: 1
---- !u!114 &7625344938353710459
+--- !u!114 &7793216471013202551
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -216,7 +217,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4547ecdaa8f4b45418480f0282225415, type: 3}
-  m_Name: Outline Render Feature
-  m_EditorClassIdentifier: 
+  m_Script: {fileID: 11500000, guid: 14651bf0f71941de979f34e941353fbc, type: 3}
+  m_Name: BitCraft Fallback Hover Outline
+  m_EditorClassIdentifier:
   m_Active: 1
+  maskShader: {fileID: 4800000, guid: fa87c579a630475ab28965c59ce8332c, type: 3}

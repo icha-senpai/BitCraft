@@ -20,7 +20,7 @@ MonoBehaviour:
   convertToOnDurabilityZero: {fileID: 0}
   secondaryKnowledge: {fileID: 0}
   modelAssetName: 
-  iconAssetName: GeneratedIcons/Items/ElenvarOre
+  iconAssetName: GeneratedIcons/Other/GeneratedIcons/Items/ElenvarOre
   tier: 4
   tag: Ore Output
   rarity: 1

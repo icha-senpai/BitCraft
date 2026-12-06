@@ -298,7 +298,8 @@ public class PlayerAnimator : MonoBehaviour
     {
         _animSpeedController.Update();
         // Read the mount's swimming state for every rider, including passengers and remote players.
-        _animator.SetBool(AnimatorMountSwimmingHash, _player.Deployable?.IsSwimming ?? false);
+        // Appearance previews use this animator without a world Player.
+        _animator.SetBool(AnimatorMountSwimmingHash, _player != null && (_player.Deployable?.IsSwimming ?? false));
 
         // Only "unmute" this upperbody layer while we move.
         // If we start an attack, then move, this will make the base layer go into a running state, and the upperbody will be unmuted and take over.

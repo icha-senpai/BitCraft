@@ -9,6 +9,7 @@ public class AppSettings
     public bool EnableSteamAuthentication { get; set; }
     public bool EnableSteamMicrotransactions { get; set; }
     public bool EnableRealSteamPayments { get; set; }
+    public bool EnableLocalFreeHexite { get; set; }
     public bool EnableHubItemGranting { get; set; }
     public bool EnablePremiumPurchaseProcessing { get; set; }
     [Required] public string? GlobalModuleUri { get; set; }

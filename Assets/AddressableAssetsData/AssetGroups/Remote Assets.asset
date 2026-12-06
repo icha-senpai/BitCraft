@@ -35517,6 +35517,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: acb01952fc062ad4b95dbca07a6460f7
+    m_Address: Prefabs/Enemies/PracticeDummy
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: acbe9b6c760c49744a6a732c5381f563
     m_Address: Sprites/GeneratedIcons/Other/Cosmetics/Legs/Legs_BasicShortSkirt_D
     m_ReadOnly: 0

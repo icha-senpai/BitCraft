@@ -20,7 +20,7 @@ The complete BitCraft game as it is developed at Clockwork Labs, minus the piece
 redistribute:
 
 | Part | Folder | State |
-|---|---|---|
+| --- | --- | --- |
 | Unity client (code, art, audio, UI, static data) | `Assets/`, `Packages/`, `ProjectSettings/`, `AudioBanks/` | Complete, except the paid Asset Store packages listed below |
 | Server (SpacetimeDB modules, Rust) | `BitCraftServer/` | Complete |
 | Local services started by the editor | `ApiServer/`, `RelayServer/`, `WorldMapClient/`, `MobMonitorClient/`, `BotClient/` | Complete |
@@ -37,20 +37,19 @@ this repository. `OpenSource/publish-exclude.txt` is the authoritative list, and
 `OpenSource/VendorReferences.md` lists every one of our files that refers to them.
 
 | Package | Publisher | Version we use | Goes in | Used for | Without it |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Odin Inspector and Serializer | Sirenix | 3.3 | `Assets/Plugins/Sirenix` | Editor inspectors, static-data validation | Attribute stubs in `ThirdPartyShims/OdinInspector`; plain inspectors, no validators |
 | FMOD for Unity | Firelight Technologies | 2.03.08 | `Assets/Plugins/FMOD` | All audio (banks are in `AudioBanks/`) | Silent: `ThirdPartyShims/FMOD` no-op stubs |
 | GPU Instancer | GurBu Technologies | - | `Assets/GPUInstancer` | Instanced terrain decoration | Built-in `Graphics.RenderMeshInstanced` renderer (slower) |
 | Final IK | RootMotion | - | `Assets/Plugins/RootMotion` | Player IK (feet, look-at) | No IK pass; animations still play |
 | Discord Social SDK | Discord | 1.1.8318 | `Assets/DiscordSocialSDK` | Rich presence, Discord login | Disabled |
 | Atmospheric Height Fog | BOXOPHOBIC | - | `Assets/BOXOPHOBIC` | Height fog | No height fog |
-| Linework | Alexander Ameye | 1.3.4 | `Packages/dev.ameye.linework` | Outlines and silhouettes | No outlines |
+| Linework | Alexander Ameye | 1.3.4 | `Packages/dev.ameye.linework` | Outlines and silhouettes | Built-in URP hover outlines |
 | Mesh Combiner | Asset Store | - | `Assets/_Project/Tools/ModelCombiner/MeshCombiner` | Editor tool that combines meshes | Tool disabled (combined meshes are already in the repo) |
 | Flat Kit | Dustyroom | - | `Assets/FlatKit` | Stylized surface shader (most of the world) | Open fallback shader |
 | Stylized Grass Shader | Staggart Creations | 1.3.2 | `Assets/_Project/StaticAssets/Staggart Grass` | Grass and foliage shader | Open fallback shader |
 | Stylized Water 2 | Staggart Creations | 1.1.7 | `Assets/StylizedWater2` | Water | Open fallback water shader |
 | Stylized Water For URP | Asset Store | - | `Assets/Stylized Water For URP` | Water textures, lighting sub-graph | Open replacement textures and sub-graph |
-| Amplify Impostors | Amplify Creations | 5.7.2 | `Assets/AmplifyImpostors` | Distant tree/log impostors | Impostors not drawn |
 | Fake Point Light | LazyEti | - | `Assets/LazyEti` | Fake light glows | Glows not drawn |
 | Selection Bases FX | Ordoss | - | `Assets/OrdossFX` | Selection/claim effects | Open fallback shader |
 | VFX (Klaus) | Asset Store | - | `Assets/VFX_Klaus` | Combat hit/slash effects, particles | Effects not drawn |
@@ -59,6 +58,12 @@ this repository. `OpenSource/publish-exclude.txt` is the authoritative list, and
 
 "-" means we have not recorded a version; the latest version of the package is the best starting point.
 Our own changes to some of these packages are kept as patches in `OpenSource/VendorPatches/`.
+
+Amplify Impostors is no longer needed. Wheat and the affected trees use their
+existing meshes and materials with Unity's `LODGroup`. They keep rendering
+the mesh until Unity culls it at 2.5% of screen height (before quality-level
+LOD bias), rather than switching to an impostor. This can cost more to render
+at distance, but doesn't require a separate package or render pipeline.
 
 Third-party code that *is* redistributable (MIT and similar) is included; see
 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
@@ -121,7 +126,7 @@ Running the game on your own machine for development is allowed under the
    button for each one, so you can start (or restart) it on its own:
 
    | Service | Needed? | What it does | Services tab button |
-   |---|---|---|---|
+   | --- | --- | --- | --- |
    | Relay (`RelayServer/`) | **Required** | Delivers messages between the global module and the region modules | *Relay* |
    | API server (`ApiServer/`) | **Required** | Signs players in and handles hub inventory, on `http://localhost:8080` (the client's `apiServerUrl`) | *API server* |
    | World map clients (`WorldMapClient/`) | Optional | Generate the terrain, resource and empire map files the in-game map shows | *Environment Map*, *Empire Map* |
@@ -166,7 +171,7 @@ If you own some or all of the packages above, you can put them back for the full
    practice dummy uses the MOBA Heroes model again. `--undo` switches back.
 4. **Open the project** (Unity recompiles with the restored defines and reimports much of the project,
    which can take an hour), then run *Tools > Vendor Patches > Apply All* to apply our changes to the
-   vendor files (FlatKit, Stylized Water 2, Height Fog, OrdossFX, Amplify Impostors, GPU Instancer), and
+   vendor files (FlatKit, Stylized Water 2, Height Fog, OrdossFX, GPU Instancer), and
    *Tools > Vendor Patches > Verify* to check them.
 5. Start the local services and play as above.
 
@@ -196,7 +201,7 @@ Fog, `BITCRAFT_LINEWORK` for Linework, `BITCRAFT_MESHCOMBINER` for Mesh Combiner
 
 ## Repository layout
 
-```
+```text
 Assets/_Project/          our game: Scripts, StaticAssets (art), StaticData, Scenes, Tools, Settings
 Assets/_Project/ThirdPartyShims/   stand-ins that let the code compile without Odin and FMOD
 Assets/_Project/autogen*/          C# bindings generated from the server modules (spacetime generate)

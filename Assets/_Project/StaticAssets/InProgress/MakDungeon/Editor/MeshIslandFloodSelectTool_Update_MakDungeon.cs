@@ -42,10 +42,10 @@ public class MeshIslandFloodSelectToolMakDungeon : EditorWindow
     private bool selectSameMaterialOnClick = false;
     private int lastClickedTriangleIndex = -1;
 
-    [MenuItem("Tools/Mesh Island Flood Picker")]
+    [MenuItem("Tools/Mesh Island Flood Picker (Mak Dungeon)")]
     public static void ShowWindow()
     {
-        GetWindow<MeshIslandFloodSelectTool>("Mesh Island Picker");
+        GetWindow<MeshIslandFloodSelectToolMakDungeon>("Mak Dungeon Mesh Island Picker");
     }
 
     private void OnEnable()

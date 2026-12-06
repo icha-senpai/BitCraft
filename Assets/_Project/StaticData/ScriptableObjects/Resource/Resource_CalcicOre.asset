@@ -19,7 +19,7 @@ MonoBehaviour:
   description: 
   rarity: 1
   modelAssetName: Resources/CalcicOre
-  iconAssetName: GeneratedIcons/Other/GeneratedIcons/Other/ArgentOreVein
+  iconAssetName: GeneratedIcons/Other/CalcicOreVein
   flattenable: 0
   maxHealth: 250000
   ignoreDamage: 1

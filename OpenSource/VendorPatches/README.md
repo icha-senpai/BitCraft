@@ -21,8 +21,7 @@ repository).
 ## Packages
 
 | Patch | Package | Files | Notes |
-|-------|---------|-------|-------|
-| AmplifyImpostors | Amplify Impostors | 3 shader files | Fog on impostors |
+| --- | --- | --- | --- |
 | AtmosphericHeightFog | BOXOPHOBIC Atmospheric Height Fog | HeightFogGlobal.cs + 2 shaders | |
 | FlatKit | Flat Kit | 5 shader files + `StylizedSurface_GPUI.shader` derivative | Spec maps, outlines, GPU Instancer variant |
 | OrdossFX | Selection Bases FX | 1 shader + `SelectionBases_Unlit_DistanceCulled.shader` derivative | |
@@ -31,6 +30,20 @@ repository).
 | StaggartStylizedGrass | Stylized Grass Shader 1.3.2 | 5 shader files | See caveat in manifest.json |
 
 FMOD for Unity is not patched; see `documentedOnly` in manifest.json.
+`AmplifyImpostors.patch` is archival; the prefabs use Unity mesh LODs instead.
+
+## Restoring component references
+
+The public runtime prefabs omit the optional Final IK and Atmospheric Height
+Fog components. The patch files below preserve the original serialized
+settings and references; they do not install or enable either plugin.
+If you install the corresponding licensed package, close Unity and run the
+matching command from the project root before enabling its scripting define:
+
+```sh
+git apply -R --whitespace=nowarn OpenSource/VendorPatches/FinalIKComponentReferences.patch
+git apply -R --whitespace=nowarn OpenSource/VendorPatches/AtmosphericHeightFogComponentReferences.patch
+```
 
 ## Maintaining
 

@@ -19,6 +19,8 @@ namespace BitCraft.UI.Randy
         private bool RenderEveryFrame { get; set; }
         
         private float DegreesPerSecond { get; set; }
+        private bool _renderRequested;
+        private int _earliestRenderFrame;
 
         protected void Init(Vector3 cameraPosition, Vector3 cameraLookAt, Vector2Int textureSize, bool renderEveryFrame)
         {
@@ -31,6 +33,8 @@ namespace BitCraft.UI.Randy
             ResetCameraToDefaultPosition();
 
             TextureSize = textureSize;
+            GuaranteeRenderTexture();
+            Render();
             
             RenderEveryFrame = renderEveryFrame;
 
@@ -60,20 +64,22 @@ namespace BitCraft.UI.Randy
 
         private void Update()
         {
-            if (!Mathf.Approximately(DegreesPerSecond, 0))
-            {
+            bool orbiting = !Mathf.Approximately(DegreesPerSecond, 0);
+            if (orbiting)
                 Orbit(DegreesPerSecond * Time.deltaTime);
-                Render();
-            } else if (RenderEveryFrame)
-            {
-                Render();
-            }
+
+            if (Time.frameCount < _earliestRenderFrame || !(_renderRequested || orbiting || RenderEveryFrame))
+                return;
+
+            _renderRequested = false;
+            Camera.Render();
         }
 
         protected void Render()
         {
-            GuaranteeRenderTexture();
-            Camera.Render();
+            // Give Unity a frame to refresh skinning buffers after a preview mesh swap.
+            _renderRequested = true;
+            _earliestRenderFrame = Time.frameCount + 1;
         }
         
         private void GuaranteeRenderTexture()

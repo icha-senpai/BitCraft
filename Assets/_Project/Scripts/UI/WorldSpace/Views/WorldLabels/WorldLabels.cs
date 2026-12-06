@@ -1,5 +1,6 @@
 using RishUI;
 using Roots;
+using Sappy;
 
 namespace BitCraft.UI.Randy.WorldSpace
 {
@@ -7,6 +8,8 @@ namespace BitCraft.UI.Randy.WorldSpace
     {
         void IMountingListener.ElementDidMount()
         {
+            MouseHover.OnEntityHovered.Add(Sappy.OnEntityHovered);
+            UserPrefs.ShowLabelsOnHover.ValueChanged += SappyState.SetShowOnHover;
             WorldspaceTooltipInput.OnActiveChanged += SappyState.SetIsActive;
             UserPrefs.ShowItemPileLabels.ValueChanged += SappyState.SetShowItemPileLabels;
             UserPrefs.ShowBuildingLabels.ValueChanged += SappyState.SetShowBuildingLabels;
@@ -18,10 +21,13 @@ namespace BitCraft.UI.Randy.WorldSpace
             UserPrefs.ShowTimedResourceLabels.ValueChanged += SappyState.SetShowTimedResourceLabels;
             UserPrefs.OnlyShowLabelsForPersonalCrafts.ValueChanged += SappyState.SetOnlyShowLabelsForPersonalCrafts;
             UserPrefs.ShowCraftsRequiringHelp.ValueChanged += SappyState.SetShowCraftsRequiringHelp;
+            SetHoveredEntityId(MouseHover.HoveredEntityId);
         }
 
         void IMountingListener.ElementWillUnmount()
         {
+            MouseHover.OnEntityHovered.Remove(Sappy.OnEntityHovered);
+            UserPrefs.ShowLabelsOnHover.ValueChanged -= SappyState.SetShowOnHover;
             WorldspaceTooltipInput.OnActiveChanged -= SappyState.SetIsActive;
             UserPrefs.ShowItemPileLabels.ValueChanged -= SappyState.SetShowItemPileLabels;
             UserPrefs.ShowBuildingLabels.ValueChanged -= SappyState.SetShowBuildingLabels;
@@ -46,8 +52,13 @@ namespace BitCraft.UI.Randy.WorldSpace
                 DroppedInventoryLabels.Create(showTooltips: State.isActive && State.showItemPileLabels),
                 ProjectSiteLabels.Create(showTooltips: State.isActive && State.showProjectSiteLabels),
                 TravelerLabels.Create(showTooltips: State.isActive && State.showTravelerLabels),
-                TimedResourceLabels.Create(showTooltips: State.isActive && State.showTimedResourceLabels),
+                TimedResourceLabels.Create(
+                    showTooltips: State.isActive && State.showTimedResourceLabels,
+                    hoveredEntityId: State.showOnHover ? State.hoveredEntityId : 0),
             });
+
+        [SapTarget]
+        private void OnEntityHovered(ulong entityId) => SetHoveredEntityId(entityId);
     }
 
     [RishValueType]
@@ -62,6 +73,8 @@ namespace BitCraft.UI.Randy.WorldSpace
         public bool showProjectSiteLabels;
         public bool showSignpostLabels;
         public bool showTimedResourceLabels;
+        public bool showOnHover;
+        public ulong hoveredEntityId;
         public bool onlyShowLabelsForPersonalCrafts;
         public bool showCraftsRequiringHelp;
 
@@ -78,6 +91,7 @@ namespace BitCraft.UI.Randy.WorldSpace
             showProjectSiteLabels = UserPrefs.ShowProjectSiteLabels,
             showSignpostLabels = UserPrefs.ShowSignpostLabels,
             showTimedResourceLabels = UserPrefs.ShowTimedResourceLabels,
+            showOnHover = UserPrefs.ShowLabelsOnHover,
             onlyShowLabelsForPersonalCrafts = UserPrefs.OnlyShowLabelsForPersonalCrafts,
         };
     }

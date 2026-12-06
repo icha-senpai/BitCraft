@@ -38,6 +38,23 @@ namespace BitCraft.Combat
 
         public static bool CanAutomaticallyApproachTarget => !WasdController.IsMoving && (AutomaticApproach ?? !WasdController.IsControlScheme);
 
+        internal static bool IsHuntingOnTheMove => IsInCombat &&
+            (StagedAbility == null || StagedAbility is AbilityCombatAction action &&
+                CombatActionDesc.Get(action.CombatActionId)?.CanMoveDuringLeadIn == true) &&
+            CanHuntWhileMoving(TargetManager.TargetEntityId);
+
+        internal static bool CanHuntWhileMoving(ulong targetEntityId)
+        {
+            if (EnemyState.Get(targetEntityId)?.Description.Huntable != true ||
+                AbilityState.GetAutocastForEnemy(targetEntityId)?.Ability is not AbilityType.CombatAction ability)
+            {
+                return false;
+            }
+
+            var action = CombatActionDesc.Get(ability.CombatAction_);
+            return action?.CanMoveDuringLeadIn == true && action.IsRangedAttack;
+        }
+
         private static uint TimerId
         {
             get => _timerId;
@@ -215,7 +232,17 @@ namespace BitCraft.Combat
             AutomaticApproach = null;
         }
 
-        private static void OnPlayerInitiatedMove(FloatHexTile destination) => Stop();
+        private static void OnPlayerInitiatedMove(FloatHexTile destination)
+        {
+            if (IsHuntingOnTheMove)
+            {
+                // Keep firing, but don't let automatic pursuit override the player's destination.
+                AutomaticApproach = false;
+                return;
+            }
+
+            Stop();
+        }
 
         private static void UIState_OnPlayerTargetChanged()
         {

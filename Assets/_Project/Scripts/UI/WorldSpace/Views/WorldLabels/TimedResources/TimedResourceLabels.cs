@@ -29,18 +29,33 @@ namespace BitCraft.UI.Randy.WorldSpace
 
         protected override Element Render()
         {
-            if (!Props.showTooltips)
+            if (!Props.showTooltips && Props.hoveredEntityId == 0)
             {
                 return Element.Null;
             }
 
             var children = new Children();
-            foreach (var entityId in TimedResources)
+            if (Props.showTooltips)
             {
-                children.Add(Label.Create(
-                    key: entityId,
-                    entityId: entityId,
-                    show: Props.showTooltips));
+                foreach (var entityId in TimedResources)
+                {
+                    children.Add(Label.Create(
+                        key: entityId,
+                        entityId: entityId,
+                        hovered: entityId == Props.hoveredEntityId));
+                }
+            }
+
+            var hoveredId = Props.hoveredEntityId;
+            if (hoveredId != 0 && !(Props.showTooltips && TimedResources.Contains(hoveredId)) &&
+                ResourceState.Get(hoveredId)?.Resource?.Name is { Length: > 0 } name)
+            {
+                children.Add(WorldLabel.Create(
+                    key: hoveredId,
+                    entityId: hoveredId,
+                    show: true,
+                    yOffset: 4,
+                    content: new WorldLabelContent { title = name }));
             }
 
             return Div.Create(name: "timed-resource-labels", className: "absolute-fill", children: children);
@@ -96,5 +111,6 @@ namespace BitCraft.UI.Randy.WorldSpace
     public struct TimedResourceLabelsProps
     {
         public bool showTooltips;
+        public ulong hoveredEntityId;
     }
 }

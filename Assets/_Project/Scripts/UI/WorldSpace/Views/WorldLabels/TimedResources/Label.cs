@@ -29,11 +29,14 @@ namespace BitCraft.UI.Randy.WorldSpace
 
             void IPropsListener<LabelProps>.PropsWillChange() { }
 
-            protected override Element Render() => !State.timeLeft.IsEmpty
+            protected override Element Render() => !State.timeLeft.IsEmpty || Props.hovered
                 ? WorldLabel.Create(
                     entityId: Props.entityId,
-                    show: Props.show,
-                    content: new WorldLabelContent { title = $"{State.resourceName}: {State.timeLeft}" },
+                    show: true,
+                    content: new WorldLabelContent
+                    {
+                        title = State.timeLeft.IsEmpty ? State.resourceName : $"{State.resourceName}: {State.timeLeft}"
+                    },
                     yOffset: 4,
                     color: WorldLabel.Color.Paper)
                 : Element.Null;
@@ -90,7 +93,7 @@ namespace BitCraft.UI.Randy.WorldSpace
         public struct LabelProps
         {
             public ulong entityId;
-            public bool show;
+            public bool hovered;
         }
 
         [RishValueType]

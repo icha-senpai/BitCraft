@@ -98,6 +98,7 @@ public class MouseHover : MonoBehaviour
     private HexCoordinates _unset = new HexCoordinates(-1, -1, 0);
 
     private Vector3 _displayedMousePosition;
+    private bool _hoverCleared;
 
     private readonly List<IOutline> _outlines = new();
     private readonly List<IOutline> _candidateOutlines = new();
@@ -110,23 +111,21 @@ public class MouseHover : MonoBehaviour
 
     void Update()
     {
-        if (MainSceneController.Shared.CameraController.ShowingMap)
+        Vector3 mousePosition = Input.mousePosition;
+        if (!IsPointerInsideGameView(mousePosition) || MainSceneController.Shared.CameraController.ShowingMap)
         {
-            if (_newCursorType != CursorType.Normal)
-            {
-                _newCursorType = CursorType.Normal;
-                DynamicCursor.Set(_newCursorType);
-            }
+            ClearHover();
             return;
         }
 
+        _hoverCleared = false;
         if (_updateTimer > 0)
         {
             _updateTimer -= Time.deltaTime;
         }
 
         if (_updateTimer > 0 &&
-            _displayedMousePosition == Input.mousePosition ||
+            _displayedMousePosition == mousePosition ||
 
             Player.Local == null ||
             Player.Local.State == null) return;
@@ -138,18 +137,18 @@ public class MouseHover : MonoBehaviour
             return;
         }
 
-        HoveredEntityId = 0;
+        ulong hoveredEntityId = 0;
         HoveredEntityLocation = default;
         RawGroundCoordinates = _unset;
         ModifiedGroundCoordinates = _unset;
 
-        _displayedMousePosition = Input.mousePosition;
+        _displayedMousePosition = mousePosition;
 
         _outlines.Clear();
 
         OutlineManager.OutlineMode outlineMode = OutlineManager.OutlineMode.Green;
 
-        Ray inputRay = _camera.ScreenPointToRay(Input.mousePosition);
+        Ray inputRay = _camera.ScreenPointToRay(mousePosition);
 
         bool groundHit = MainSceneController.Shared.Raycast(inputRay, out var raycastResult);
 
@@ -259,16 +258,16 @@ public class MouseHover : MonoBehaviour
                     outlineMode = candidateMode;
                     HoveredEntityLocation = GetEntityLocation(candidate.entity);
                     HoveredHitPoint = candidate.hit.point;
-                    HoveredEntityId = candidate.entity.EntityId;
+                    hoveredEntityId = candidate.entity.EntityId;
                     break;
                 }
             }
 
-            if (HasHoveredEntity) break;
+            if (hoveredEntityId != 0) break;
 
             if (GetOutlineAndCursorForCoords(coords, out cursorType, _outlines, out outlineMode, out var entityId))
             {
-                HoveredEntityId = entityId;
+                hoveredEntityId = entityId;
                 var coord = LocationState.Get(entityId);
                 if (coord != null)
                 {
@@ -300,7 +299,68 @@ public class MouseHover : MonoBehaviour
             DynamicCursor.Set(_newCursorType);
         }
 
+        HoveredEntityId = hoveredEntityId;
         OutlineManager.SetOutline(outlineMode, _outlines);
+    }
+
+    private bool IsPointerInsideGameView(Vector2 mousePosition)
+    {
+        if (!Application.isFocused || _camera == null || !_camera.pixelRect.Contains(mousePosition))
+            return false;
+
+#if UNITY_EDITOR
+        // The editor can retain the last game-space position over another docked panel.
+        return UnityEditor.EditorWindow.mouseOverWindow?.GetType().FullName == "UnityEditor.GameView";
+#else
+        return true;
+#endif
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus && isActiveAndEnabled && _camera != null)
+            ClearHover();
+    }
+
+    private void ClearHover()
+    {
+        if (_hoverCleared)
+            return;
+
+        _hoverCleared = true;
+        _updateTimer = 0;
+        HoveredHitPoint = null;
+        HoveredEntityLocation = default;
+        RawGroundCoordinates = _unset;
+        ModifiedGroundCoordinates = _unset;
+        HoveredEntityId = 0;
+
+        _outlines.Clear();
+        OutlineManager.SetOutline(OutlineManager.OutlineMode.Green, _outlines);
+
+        if (HighlightedClaim != 0)
+        {
+            BorderRenderer.DecrementBorderVisibilityCounter(HighlightedClaim);
+            HighlightedClaim = 0;
+        }
+
+        if (_lineRenderer != null && _lineRenderer.positionCount != 0)
+            SetLineRendererCenter(null);
+
+        if (_cliffIndicators != null)
+        {
+            foreach (var indicator in _cliffIndicators)
+            {
+                if (indicator != null)
+                    indicator.gameObject.SetActive(false);
+            }
+        }
+
+        if (_newCursorType != CursorType.Normal)
+        {
+            _newCursorType = CursorType.Normal;
+            DynamicCursor.Set(_newCursorType);
+        }
     }
 
     private bool GetOutlineAndCursorForEntity(IEntity hitEntity, out CursorType cursorType, List<IOutline> newOutlineFocus, out OutlineManager.OutlineMode outlineMode)
@@ -1146,8 +1206,7 @@ public class MouseHover : MonoBehaviour
 
     public void Disable()
     {
-        _outlines.Clear();
-        OutlineManager.SetOutline(OutlineManager.OutlineMode.Green, _outlines);
+        ClearHover();
         enabled = false;
     }
 }

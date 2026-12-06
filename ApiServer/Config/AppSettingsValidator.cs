@@ -7,6 +7,15 @@ public class AppSettingsValidator : IValidateOptions<AppSettings>
 {
     public ValidateOptionsResult Validate(string? name, AppSettings appSettings)
     {
+        if (appSettings.EnableLocalFreeHexite &&
+            (appSettings.EnablePostgres || appSettings.EnableSteamMicrotransactions || appSettings.EnableRealSteamPayments ||
+             !Uri.TryCreate(appSettings.GlobalModuleUri, UriKind.Absolute, out var moduleUri) ||
+             moduleUri.Scheme is not ("http" or "https") || !moduleUri.IsLoopback ||
+             string.IsNullOrWhiteSpace(appSettings.GlobalModuleAuthToken)))
+        {
+            return ValidateOptionsResult.Fail("Local free Hexite requires a loopback global module and its admin token, with Postgres and Steam payments disabled.");
+        }
+
         if (appSettings.EnableEmailAuthentication)
         {
             if (string.IsNullOrWhiteSpace(appSettings.SendGridApiKey))

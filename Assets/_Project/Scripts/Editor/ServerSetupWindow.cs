@@ -878,7 +878,7 @@ public class ServerSetupWindow : EditorWindow
     private static void InitializeRegionInfo(string host, string module, byte regionIndex, byte regionCount, Vector2Int regionSize)
     {
         var args = new object[] { regionSize.x, regionSize.y, regionIndex, regionCount };
-        SpacetimeDBWindow.InternalCallReducer("init_region_info", args, host, module);
+        SpacetimeDBWindow.InternalCallReducer("init_region_info", args, host, module, GetAuthToken());
     }
 
     private static void InitializeModule(string host, string module, byte regionIndex, byte regionCount, WorldDefinition worldToUpload = null, bool placeStarterTown = false)
@@ -887,7 +887,8 @@ public class ServerSetupWindow : EditorWindow
         EditorUtility.DisplayProgressBar("Initializing module", $"Initializing module {module}...", 0f);
 
         var conn = GetDbConnection(host, module);
-        StaticDataUpdater.UpdateConfig((reducer, args) => SpacetimeDBWindow.InternalCallReducer(reducer, args, host, module));
+        var authToken = GetAuthToken();
+        StaticDataUpdater.UpdateConfig((reducer, args) => SpacetimeDBWindow.InternalCallReducer(reducer, args, host, module, authToken));
         StaticDataUpdater.UpdateWithScriptableObjects(conn);
         if (worldToUpload != null)
         {
@@ -919,6 +920,7 @@ public class ServerSetupWindow : EditorWindow
     private static void InitializeGlobalModuleData(string modulePrefix, byte regionCount, Vector2Int regionSize)
     {
         string host = GetHost();
+        string authToken = GetAuthToken();
 
         List<WorldRegionState> region = new List<WorldRegionState>()
         {
@@ -933,7 +935,7 @@ public class ServerSetupWindow : EditorWindow
                 RegionWidthChunks = (ushort)regionSize.y,
             }
         };
-        SpacetimeDBWindow.InternalCallReducer("import_world_region_state", new object[] { region }, host, $"{modulePrefix}-global");
+        SpacetimeDBWindow.InternalCallReducer("import_world_region_state", new object[] { region }, host, $"{modulePrefix}-global", authToken);
 
         var regions = new List<RegionConnectionInfo>();
         var regionSignInParameters = new List<RegionSignInParameters>();
@@ -957,8 +959,8 @@ public class ServerSetupWindow : EditorWindow
                 GracePeriodSeconds = 480
             });
         }
-        SpacetimeDBWindow.InternalCallReducer("import_region_connection_info", new object[] { regions }, host, $"{modulePrefix}-global");
-        SpacetimeDBWindow.InternalCallReducer("import_region_sign_in_parameters", new object[] { regionSignInParameters }, host, $"{modulePrefix}-global");
+        SpacetimeDBWindow.InternalCallReducer("import_region_connection_info", new object[] { regions }, host, $"{modulePrefix}-global", authToken);
+        SpacetimeDBWindow.InternalCallReducer("import_region_sign_in_parameters", new object[] { regionSignInParameters }, host, $"{modulePrefix}-global", authToken);
     }
 
     private static void PlaceStarterTown(string host, string module, byte regionIndex, byte regionCount, WorldDefinition map)

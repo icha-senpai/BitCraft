@@ -71,7 +71,7 @@ namespace BitCraft
                 return;
             }
 
-            Player.Local.StopMove(false);
+            Player.Local.StopMove(false, cancelAnimations: !CombatManager.IsHuntingOnTheMove);
 
             var deployable = Player.Local.Deployable;
             if (deployable != null)

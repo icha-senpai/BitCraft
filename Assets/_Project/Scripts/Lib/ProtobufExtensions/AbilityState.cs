@@ -36,6 +36,11 @@ namespace BitCraft.Spacetime
 
             // Find default action
             var weapon = WeaponUtil.GetWeaponForEnemy(Player.Local.State, enemy);
+            if (weapon == null)
+            {
+                return null;
+            }
+
             var autocastAction = SpacetimeService.conn.Db.CombatActionDesc.Iter().FirstOrDefault(a => a.AutoCast && a.WeaponTypeRequirements.Contains(weapon.WeaponType));
             if (autocastAction == null)
             {
