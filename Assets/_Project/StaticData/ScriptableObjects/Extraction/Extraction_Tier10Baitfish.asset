@@ -20,7 +20,7 @@ MonoBehaviour:
   discoveryTriggers: []
   requiredKnowledges: []
   extractedStacks:
-  - chance: 0.00805
+  - chance: 0.0161
     stack:
       quantity: 1
       type: 0
