@@ -101,6 +101,7 @@ namespace BitCraft.StaticData
         {
             var xp = experiencePerProgress != null ? experiencePerProgress.ToSats(this) : new List<ExperienceStackF32>();
             bool boosted = ProductionBalance.IsActiveStationCraft(isPassive, buildingRequired.BuildingId, actionName);
+            var stepMultiplier = boosted ? 0.5f : 1f;
             if (boosted)
                 ProductionBalance.BoostXp(xp, 1.5f);
 
@@ -108,8 +109,8 @@ namespace BitCraft.StaticData
             {
                 Id = id,
                 Name = actionName,
-                TimeRequirement = boosted ? timeRequired * 0.5f : timeRequired,
-                StaminaRequirement = staminaRequired.Points,
+                TimeRequirement = timeRequired * stepMultiplier,
+                StaminaRequirement = staminaRequired.Points * stepMultiplier,
                 ToolDurabilityLost = toolDurabilityLost,
                 BuildingRequirement = buildingRequired.ToSats(),
                 LevelRequirements =

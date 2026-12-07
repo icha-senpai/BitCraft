@@ -203,7 +203,8 @@ def plan(db):
         station = row[cr["building_requirement"]]
         if (not row[cr["is_passive"]] and station[0] == 0 and station[1][0] not in (0, 26, 127749503, 1913947152)
                 and not row[cr["name"]].startswith("Refine ")):
-            row[cr["time_requirement"]] = f32(f32(row[cr["time_requirement"]]) * 0.5)
+            for field in ("time_requirement", "stamina_requirement"):
+                row[cr[field]] = f32(f32(row[cr[field]]) * 0.5)
             boost_xp(row[cr["experience_per_progress"]], 1.5)
 
     targets(crafting, balance_crafting)

@@ -17,8 +17,9 @@ Material:
   m_LightmapFlags: 2
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
+  m_CustomRenderQueue: 2000
+  stringTagMap:
+    RenderType: Opaque
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -142,9 +143,11 @@ Material:
     - Vector1_ddde2efd9cec4f3c92561f7f57ad686f: 10
     - Vector1_e3e64654573940b893219063aaecb303: 1
     - _AlphaClip: 0
+    - _AlphaToMask: 0
     - _Ambient: 0
     - _Blend: 0
     - _BumpScale: 1
+    - _CastShadows: 1
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailNormalMapScale: 1
@@ -176,7 +179,9 @@ Material:
     - _Toon_Ramp_Offset_Point: 0.5
     - _UVSec: 0
     - _WorkflowMode: 1
+    - _ZTest: 4
     - _ZWrite: 1
+    - _ZWriteControl: 0
     m_Colors:
     - Color_2143801F: {r: 0, g: 0, b: 0, a: 0}
     - Color_2E563C99: {r: 1, g: 1, b: 1, a: 0}
