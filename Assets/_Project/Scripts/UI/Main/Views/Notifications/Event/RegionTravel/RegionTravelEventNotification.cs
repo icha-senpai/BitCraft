@@ -114,7 +114,8 @@ namespace BitCraft.UI.Randy
             RegionTravelState.TravelDirection.South => "South",
             RegionTravelState.TravelDirection.SouthWest => "South West",
             RegionTravelState.TravelDirection.West => "West",
-            RegionTravelState.TravelDirection.NorthWest => "North West"
+            RegionTravelState.TravelDirection.NorthWest => "North West",
+            _ => string.Empty
         };
     }
 

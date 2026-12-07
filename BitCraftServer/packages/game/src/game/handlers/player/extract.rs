@@ -329,7 +329,10 @@ fn reduce_with_options(
             .unwrap();
         let deployable_desc = ctx.db.deployable_desc().id().find(deployable.deployable_description_id).unwrap();
         deployable_radius = deployable_desc.radius;
-        if !deployable_desc.allow_driver_extract {
+        let fishing_from_mount = deployable_desc.deployable_type == DeployableType::Mount
+            && recipe.get_skill_type() == Some(SkillType::Fishing)
+            && !request.clear_from_claim;
+        if !deployable_desc.allow_driver_extract && !fishing_from_mount {
             dismount_deployable_and_set_deployable_position(ctx, actor_id, false, actor_coords);
         }
     }

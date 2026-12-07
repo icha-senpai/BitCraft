@@ -67,7 +67,9 @@ namespace BitCraft.UI.Randy
                                             {
                                                 Status.Completed => "Complete",
                                                 Status.InProgress => recipeDesc.IsPassive ? "Processing" : "Crafting",
-                                                Status.Paused => recipeDesc.IsPassive ? "Queue" : "Paused"
+                                                Status.Queued => "Queued",
+                                                Status.Paused => recipeDesc.IsPassive ? "Queue" : "Paused",
+                                                _ => string.Empty
                                             }),
                                             Div.Create(className: "crafting-progress", children: Props.progress)
                                         })

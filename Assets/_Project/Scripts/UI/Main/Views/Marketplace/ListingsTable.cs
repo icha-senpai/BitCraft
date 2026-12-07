@@ -33,7 +33,8 @@ namespace BitCraft.UI.Randy
                                 {
                                     Tabs.Buy => "Listings",
                                     Tabs.Sell => "Inventory",
-                                    Tabs.Orders => "Order"
+                                    Tabs.Orders => "Order",
+                                    _ => string.Empty
                                 }),
                             Props.interaction != Listing.InteractionType.Claim
                                 ? H5.Create(className: "marketplace-listing-unit-price", text: "Unit Price")
@@ -52,7 +53,8 @@ namespace BitCraft.UI.Randy
                                         {
                                             Tabs.Buy => "Availability",
                                             Tabs.Sell => "Stock",
-                                            Tabs.Orders => "Status"
+                                            Tabs.Orders => "Status",
+                                            _ => string.Empty
                                         }),
                                     Props.tab == Tabs.Orders && Props.interaction != Listing.InteractionType.Regular
                                         ? Div.Create(className: "marketplace-listing-button")

@@ -38,7 +38,7 @@ namespace BitCraft.UI.Randy
             if (recipes.IsValid && recipes.Count > 0)
             {
                 var entries = new Children();
-                foreach (var recipeId in GetRecipes())
+                foreach (var recipeId in recipes)
                 {
                     entries.Add(Entry.Create(recipeId: recipeId));
                 }
@@ -114,7 +114,7 @@ namespace BitCraft.UI.Randy
 
             var placeBuildingCheat = false;
 #if !BITCRAFT_PRODUCTION
-            placeBuildingCheat = CheatModes.PlaceBuilding;
+            placeBuildingCheat = CheatModes.IsGameMaster && CheatModes.PlaceBuilding;
 #endif
 
             var filtering = Props.filtering;
@@ -125,20 +125,21 @@ namespace BitCraft.UI.Randy
 
             // Merge all claim techs known by claims the player is part of
             var knownTechs = new HashSet<int>();
-            var knownTechArrays = ClaimState.Enumerator
-                .Where(c => c.Members.Any(m => m.PlayerEntityId == Player.LocalEntityId))
-                .Select(c => SpacetimeService.conn.Db.ClaimTechState.EntityId.Find(c.EntityId).Learned);
-            foreach (var kta in knownTechArrays)
+            if (!placeBuildingCheat)
             {
-                foreach (var id in kta)
+                var knownTechArrays = ClaimState.Enumerator
+                    .Where(c => c.Members.Any(m => m.PlayerEntityId == Player.LocalEntityId))
+                    .Select(c => SpacetimeService.conn.Db.ClaimTechState.EntityId.Find(c.EntityId).Learned);
+                foreach (var kta in knownTechArrays)
                 {
-                    knownTechs.Add(id);
+                    knownTechs.UnionWith(kta);
                 }
             }
 
             foreach (var recipeId in recipes)
             {
-                if (!ConstructionRecipeDesc.TryGet(recipeId, out var recipe) || !Discovery.DiscoveredConstruction(recipeId))
+                if (!ConstructionRecipeDesc.TryGet(recipeId, out var recipe) ||
+                    (!placeBuildingCheat && !Discovery.DiscoveredConstruction(recipeId)))
                 {
                     continue;
                 }
@@ -149,7 +150,7 @@ namespace BitCraft.UI.Randy
                     continue;
                 }
 
-                if (building.BuildPermission == BuildingInteractionLevel.Empire)
+                if (!placeBuildingCheat && building.BuildPermission == BuildingInteractionLevel.Empire)
                 {
                     // Empire buildings require the player to be part of an empire
                     var playerRank = SpacetimeService.global.Db.EmpirePlayerDataState.EntityId.Find(Player.LocalEntityId);

@@ -3,6 +3,8 @@ use std::time::Duration;
 
 use spacetimedb::{rand::Rng, ReducerContext, Table};
 
+use super::item_convert::award_water_bucket_experience;
+
 use crate::{
     game::{
         claim_helper,
@@ -23,6 +25,8 @@ use crate::{
     },
     unwrap_or_err,
 };
+
+const FILL_BUCKET_AT_WELL_RECIPE_ID: i32 = 1230133585;
 
 fn apply_self_buffs(ctx: &ReducerContext, actor_id: u64, self_buffs: &[PlaceableSelfBuffChance]) -> Result<(), String> {
     for self_buff in self_buffs {
@@ -593,6 +597,13 @@ fn reduce_with_options(
                 }
 
                 if actions_count > 0 {
+                    if recipe.id == FILL_BUCKET_AT_WELL_RECIPE_ID {
+                        let completed_buckets = (progressive_action.progress + actions_count) / recipe.actions_required
+                            - progressive_action.get_completed_crafts(recipe.actions_required);
+                        if completed_buckets > 0 {
+                            award_water_bucket_experience(ctx, actor_id, completed_buckets);
+                        }
+                    }
                     if let Some(self_buffs) = &recipe.self_buffs {
                         apply_self_buffs(ctx, actor_id, self_buffs)?;
                     }

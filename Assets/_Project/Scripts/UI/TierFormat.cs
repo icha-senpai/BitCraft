@@ -6,7 +6,6 @@ namespace BitCraft.UI.Randy
     {
         public static string LongName(Tier tier) => tier.v switch
         {
-            0 => "Untiered",
             1 => "Tier 1",
             2 => "Tier 2",
             3 => "Tier 3",
@@ -16,7 +15,8 @@ namespace BitCraft.UI.Randy
             7 => "Tier 7",
             8 => "Tier 8",
             9 => "Tier 9",
-            10 => "Tier 10"
+            10 => "Tier 10",
+            _ => "Untiered"
         };
         // Numerals read the same in every language. Keeping them out of the scrape
         // also stops a bare "I" from sharing a translation with unrelated text.
@@ -34,7 +34,8 @@ namespace BitCraft.UI.Randy
             7 => "VII",
             8 => "VIII",
             9 => "IX",
-            10 => "X"
+            10 => "X",
+            _ => tier.ToString(System.Globalization.CultureInfo.InvariantCulture)
         };
     }
 }

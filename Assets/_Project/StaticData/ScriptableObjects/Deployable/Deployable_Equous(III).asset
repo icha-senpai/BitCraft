@@ -49,7 +49,7 @@ MonoBehaviour:
   stats: []
   allowEmoteWhileDriver: 0
   allowEmoteWhilePassenger: 0
-  allowHunting: 0
+  allowHunting: 1
   playerAnimationsInDeployableSlots: 02000000
   showForSecsAfterOwnerLogout: 0
   mountingRadius: 3

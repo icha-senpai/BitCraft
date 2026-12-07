@@ -29,7 +29,8 @@ namespace BitCraft.UI.Randy
                         Tabs.Overview => AchievementsOverviewTab.Create(),
                         Tabs.Discoveries => AchievementsDiscoveriesTab.Create(),
                         Tabs.Professions => AchievementsProfessionsTab.Create(externalSkillId: State.externalSkillId),
-                        Tabs.Skills => AchievementsSkillsTab.Create(externalSkillId: State.externalSkillId)
+                        Tabs.Skills => AchievementsSkillsTab.Create(externalSkillId: State.externalSkillId),
+                        _ => Element.Null
                     }
                 });
             }

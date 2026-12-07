@@ -48,7 +48,9 @@ namespace BitCraft.UI.Randy.WorldSpace
             {
                 BuildingLabels.Create(showTooltips: State.isActive && State.showBuildingLabels, onlyShowLabelsForPersonalCrafts: State.onlyShowLabelsForPersonalCrafts, showCraftsRequiringHelp: State.showCraftsRequiringHelp, showSignposts: State.showSignpostLabels),
                 DeployableLabels.Create(showTooltips: State.isActive && State.showDeployableLabels),
-                PlaceableLabels.Create(showTooltips: State.isActive && State.showPlaceableLabels),
+                PlaceableLabels.Create(
+                    showTooltips: State.isActive && State.showPlaceableLabels,
+                    hoveredEntityId: State.showOnHover && !(State.isActive && State.showPlaceableLabels) ? State.hoveredEntityId : 0),
                 DroppedInventoryLabels.Create(showTooltips: State.isActive && State.showItemPileLabels),
                 ProjectSiteLabels.Create(showTooltips: State.isActive && State.showProjectSiteLabels),
                 TravelerLabels.Create(showTooltips: State.isActive && State.showTravelerLabels),

@@ -24,6 +24,7 @@ namespace BitCraft.UI.Randy
                         Tab.PremiumItems => PremiumItemsScreen.Create(),
                         Tab.Emotes => EmotesScreen.Create(),
                         Tab.Housing => HousingScreen.Create(),
+                        _ => Element.Null
                     }
                 });
             }

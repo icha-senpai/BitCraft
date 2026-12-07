@@ -33,7 +33,10 @@ namespace BitCraft.UI.Randy.WorldSpace
         {
             if (!Props.showTooltips)
             {
-                return Element.Null;
+                var hoveredId = Props.hoveredEntityId;
+                return hoveredId != 0 && Placeables.Contains(hoveredId)
+                    ? Label.Create(key: hoveredId, entityId: hoveredId, show: true)
+                    : Element.Null;
             }
 
             var children = new Children();
@@ -106,5 +109,6 @@ namespace BitCraft.UI.Randy.WorldSpace
     public struct PlaceableWorldLabelsProps
     {
         public bool showTooltips;
+        public ulong hoveredEntityId;
     }
 }

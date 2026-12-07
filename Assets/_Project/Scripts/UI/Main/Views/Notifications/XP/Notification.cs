@@ -9,7 +9,7 @@ namespace BitCraft.UI.Randy
 {
     public partial class XPNotifications
     {
-        public partial class Notification : RishElement<NotificationProps, NotificationState>, IPropsListener<NotificationProps>, IMountingListener, ICustomUnmountListener
+        public partial class Notification : RishElement<NotificationProps, NotificationState>, IPropsListener<NotificationProps>, IMountingListener
         {
             public enum Type { FullHUD, CompressedHUD, NameTag }
 
@@ -17,7 +17,6 @@ namespace BitCraft.UI.Randy
             {
                 if (prev.HasValue || Props.type == Type.NameTag) return;
                 SetOpacity(UserPrefs.XPNotificationBackgroundOpacity);
-                PopupEvents.RaiseOpenEvent(PopupType.GainedXPNotification);
             }
             void IPropsListener<NotificationProps>.PropsWillChange() { }
 
@@ -30,17 +29,6 @@ namespace BitCraft.UI.Randy
             {
                 UserPrefs.XPNotificationBackgroundOpacity.ValueChanged -= SappyState.SetOpacity;
             }
-
-            void ICustomUnmountListener.UnmountRequested()
-            {
-                if (Props.type != Type.NameTag)
-                {
-                    PopupEvents.RaiseCloseEvent(PopupType.GainedXPNotification);
-                }
-
-                CanUnmount();
-            }
-            void ICustomUnmountListener.Unmounted() { }
 
             protected override Element Render()
             {
@@ -63,8 +51,7 @@ namespace BitCraft.UI.Randy
                 var progressBar = XPProgressBar.Create(
                     type: Props.type,
                     startValue: Props.startValue,
-                    targetValue: value,
-                    onExpiration: SappyProps.OnExpiration);
+                    targetValue: value);
 
                 var content = Props.type == Type.NameTag
                     ? HStack.Create(
@@ -147,9 +134,6 @@ namespace BitCraft.UI.Randy
             public int startValue;
             public int targetValue;
             public Notification.Type type;
-
-            [IgnoreComparison]
-            public Action onExpiration;
         }
 
         [RishValueType]

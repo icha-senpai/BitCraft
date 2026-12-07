@@ -97,6 +97,35 @@ public class AbilityCombatAction : AbilityBase
         return CombatManager.CanAutomaticallyApproachTarget && Pathfind(null);
     }
 
+    protected override bool Pathfind(Action atDestination)
+    {
+        var mount = Player.Local.Deployable;
+        if (mount?.IsMount != true || !mount.Description.AllowHunting ||
+            EnemyState.Get(TargetManager.TargetEntityId)?.Description.Huntable != true)
+        {
+            return base.Pathfind(atDestination);
+        }
+
+        var start = mount.LocalFloatCoordinates;
+        var target = Target;
+        var range = ActivationRange;
+        if (start.DistanceTo(target) <= range)
+        {
+            return false;
+        }
+
+        if (!Player.Local.IsPassenger && !mount.IsMoving)
+        {
+            var tile = target.ParentSmallTile;
+            // Account for the animal's offset from the tile center used by pathfinding.
+            var path = WorldPathFinder.ShortestPathToNeighbor(start, tile, distanceFromTarget: Mathf.Max(0f, range - target.DistanceTo(tile)));
+            LocalPlayerAction.FollowPath(path);
+        }
+
+        // The combat update rechecks range and readiness as the mount and target move.
+        return true;
+    }
+
     public override bool TryExecute(out string errorMessage, bool isAutomatic = false)
     {
         if (isAutomatic)

@@ -125,7 +125,8 @@ namespace BitCraft.UI.Randy.WorldSpace
                                         {
                                             MapTrackerState.Normal => "tint-azure",
                                             MapTrackerState.Hovered => "tint-sea",
-                                            MapTrackerState.Pressed => "tint-indigo"
+                                            MapTrackerState.Pressed => "tint-indigo",
+                                            _ => "tint-azure"
                                         }
                                     },
                                     spriteAddress: fillSpriteAddress,

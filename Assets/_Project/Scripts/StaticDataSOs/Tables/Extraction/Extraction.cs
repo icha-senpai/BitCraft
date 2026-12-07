@@ -81,6 +81,39 @@ namespace BitCraft.StaticData
 
         protected override ExtractionRecipeDesc ToSats()
         {
+            var xp = experiencePerProgress.ToSats(this);
+            var drops = new List<ProbabilisticItemStack>();
+            bool ordinary = target.type == Target.Type.Resource && target.resource != null
+                && target.resource.id != 939701809 && xp.Count > 0
+                && ProductionBalance.IsOrdinaryExtraction(xp[0].SkillId, verbPhrase);
+            bool boosted = false;
+            foreach (var entry in extractedStacks ?? Enumerable.Empty<StackAndChance>())
+            {
+                var drop = entry.ToSats();
+                drops.Add(drop);
+                if (!ordinary || entry.chance <= 0 || !ProductionBalance.IsCommonMaterial(entry.stack))
+                    continue;
+
+                var list = entry.stack.type == ItemType.Item ? entry.stack.item.itemList : null;
+                if (ProductionBalance.IsMixedMaterialList(list))
+                {
+                    // Expanding the whole roll would also boost its rare outcomes.
+                    boosted |= ProductionBalance.IsMixedGatheringOutputList(list);
+                    continue;
+                }
+
+                boosted = true;
+                if (entry.chance <= 0.25f)
+                    drop.Probability *= 4f;
+                else if (entry.chance == 1f)
+                    drop.ItemStack.Quantity *= 4;
+                else
+                    for (int i = 0; i < 3; i++)
+                        drops.Add(entry.ToSats());
+            }
+            if (boosted)
+                ProductionBalance.BoostXp(xp, 1.25f);
+
             return new ExtractionRecipeDesc
             {
                 Id = id,
@@ -91,14 +124,14 @@ namespace BitCraft.StaticData
                 TimeRequirement = timeRequirement,
                 StaminaRequirement = staminaRequirement.Points,
                 ToolDurabilityLost = toolDurabilityLost,
-                ExtractedItemStacks = extractedStacks?.Select(s => s.ToSats()).ToList() ?? new List<ProbabilisticItemStack>(),
+                ExtractedItemStacks = drops,
                 ConsumedItemStacks = consumedStacks?.Select(s => s.ToSats()).ToList() ?? new List<InputItemStack>(),
                 Range = range,
                 ToolRequirements = toolRequirements?.Select(t => t.ToSats()).ToList() ?? new List<ToolRequirement>(),
                 AllowUseHands = allowUseHands,
                 LevelRequirements = levelRequirements?.Select(l => l.ToSats()).ToList() ?? new List<LevelRequirement>(),
                 BlockingKnowledges = blockingKnowledges != null ? blockingKnowledges.Select(s => s.id).ToList() : new List<int>(),
-                ExperiencePerProgress = experiencePerProgress.ToSats(this),
+                ExperiencePerProgress = xp,
                 VerbPhrase = verbPhrase,
                 ToolMeshIndex = StaticDataHelper.GetToolMeshIndexWithDefault(toolRequirements, recipePerformance.obj),
                 RecipePerformanceId = recipePerformance.GetId(),

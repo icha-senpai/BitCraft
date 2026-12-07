@@ -148,6 +148,7 @@ namespace BitCraft.UI.Randy.Editor
             90 => $".{prefix}-{color}--9,.{prefix}-{color}--90,.{prefix}-{color}--090",
             95 => $".{prefix}-{color}--95,.{prefix}-{color}--095",
             100 => $".{prefix}-{color}--100,.{prefix}-{color}",
+            _ => throw new System.ArgumentOutOfRangeException(nameof(alpha), alpha, "Expected an opacity step from 0 to 100.")
         };
         private static string GetColorVariable(string color, int alpha) => alpha switch
         {
@@ -172,6 +173,7 @@ namespace BitCraft.UI.Randy.Editor
             90 => $"--{color}--090",
             95 => $"--{color}--095",
             100 => $"--{color}--100",
+            _ => throw new System.ArgumentOutOfRangeException(nameof(alpha), alpha, "Expected an opacity step from 0 to 100.")
         };
 
         [MenuItem("BitCraft/Generate Color USS Files")]

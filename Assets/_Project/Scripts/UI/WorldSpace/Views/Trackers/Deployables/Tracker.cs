@@ -30,7 +30,9 @@ namespace BitCraft.UI.Randy.WorldSpace
                         DeployableType.Mount => BasicIcons.Mount,
                         DeployableType.Stall => BasicIcons.Stall,
                         DeployableType.Cache => BasicIcons.Cache,
-                        DeployableType.Boat => BasicIcons.Ship
+                        DeployableType.Boat => BasicIcons.Ship,
+                        DeployableType.SiegeEngine => BasicIcons.CrossSwords,
+                        _ => BasicIcons.Pin
                     },
                     title: deployableDescription.Name);
             }

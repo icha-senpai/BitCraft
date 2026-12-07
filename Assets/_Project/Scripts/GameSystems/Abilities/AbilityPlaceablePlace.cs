@@ -83,7 +83,7 @@ public class AbilityPlaceablePlace : AbilityPocketBase
 
     protected override void Execute()
     {
-        if (_itemId != 0)
+        if (_itemId != 0 && !PseudoPlaceable.UsesPlantingBrush(_placeablePlacementDesc))
         {
             LocalPlayerAction.PlacePlaceableAtFeet(_placeablePlacementDesc);
             return;

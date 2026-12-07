@@ -46,7 +46,8 @@ namespace BitCraft.UI
                                         "themed",
                                         "tint-wine--05",
                                         "dm-tint-wine--30"
-                                    }
+                                    },
+                                    _ => default(ClassName)
                                 }
                             })
                         : Element.Null,

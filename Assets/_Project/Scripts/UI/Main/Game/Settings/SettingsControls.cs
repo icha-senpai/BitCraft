@@ -42,11 +42,18 @@ namespace BitCraft.UI.Randy
                         autoSave: Props.autoSave),
                     UserPrefString => UserPrefTextInput.Create(
                         userPrefName: userPref.Name,
-                        autoSave: Props.autoSave)
+                        autoSave: Props.autoSave),
+                    _ => UnsupportedPreference(userPref)
                 });
             }
 
             return VStack.Create(gap: 2, children: children);
+        }
+
+        private static Element UnsupportedPreference(UserPref pref)
+        {
+            Debug.LogWarning($"No settings control for '{pref.Name}' ({pref.GetType().Name}).");
+            return Element.Null;
         }
     }
 

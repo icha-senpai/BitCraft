@@ -205,8 +205,7 @@ namespace BitCraft.UI.Randy
             }
 
             // TODO: This is all temporary until we do subscriptions for this window
-            private List<Task> Tasks { get; } = new();
-            private float LastLoadingTime { get; set; }
+            private float LastLoadingTime { get; set; } = float.NegativeInfinity;
             private async void SetupLists()
             {
                 var currentTime = Time.time;
@@ -218,29 +217,22 @@ namespace BitCraft.UI.Randy
                 SetLoading(true);
                 SetRegulars(RishList<FriendData>.Null);
                 SetFavorites(RishList<FriendData>.Null);
-                Tasks.Clear();
-                foreach (var state in SpacetimeService.global.Db.FriendsState.OwnerEntityId.Filter(Player.LocalEntityId))
+                try
                 {
-                    if (state.IsFavorite)
-                    {
-                        Tasks.Add(AddFavorite(state.FriendEntityId));
-                    }
-                    else
-                    {
-                        Tasks.Add(AddRegular(state.FriendEntityId));
-                    }
+                    await Task.WhenAll(SpacetimeService.global.Db.FriendsState.OwnerEntityId.Filter(Player.LocalEntityId)
+                        .Select(state => RefreshFriend(state.FriendEntityId)));
                 }
-
-                await Task.WhenAll(Tasks);
-
-                SetLoading(false);
+                finally
+                {
+                    if (IsMounted) SetLoading(false);
+                }
             }
 
-            private void FriendsState_OnInsert(Global.EventContext context, Global.FriendsState row)
+            private async void FriendsState_OnInsert(Global.EventContext context, Global.FriendsState row)
             {
                 if (row.OwnerEntityId == Player.LocalEntityId)
                 {
-                    AddRegular(row.FriendEntityId);
+                    await RefreshFriend(row.FriendEntityId);
                 }
                 else if (CachedData.TryGetValue(row.OwnerEntityId, out var data) && row.FriendEntityId == Player.LocalEntityId)
                 {
@@ -253,6 +245,7 @@ namespace BitCraft.UI.Randy
                 if (row.OwnerEntityId == Player.LocalEntityId)
                 {
                     RemoveRegular(row.FriendEntityId);
+                    RemoveFavorite(row.FriendEntityId);
                     CachedData.Remove(row.FriendEntityId);
                 }
                 else if (CachedData.TryGetValue(row.OwnerEntityId, out var data) && row.FriendEntityId == Player.LocalEntityId)
@@ -261,21 +254,11 @@ namespace BitCraft.UI.Randy
                     RefreshData(data);
                 }
             }
-            private void FriendsState_OnUpdate(Global.EventContext context, Global.FriendsState oldRow, Global.FriendsState newRow)
+            private async void FriendsState_OnUpdate(Global.EventContext context, Global.FriendsState oldRow, Global.FriendsState newRow)
             {
-                if (newRow.OwnerEntityId != Player.LocalEntityId) return;
-
-                var entityId = newRow.FriendEntityId;
-
-                if (newRow.IsFavorite)
+                if (newRow.OwnerEntityId == Player.LocalEntityId && oldRow.IsFavorite != newRow.IsFavorite)
                 {
-                    AddFavorite(entityId);
-                    RemoveRegular(entityId);
-                }
-                else
-                {
-                    RemoveFavorite(entityId);
-                    AddRegular(entityId);
+                    await RefreshFriend(newRow.FriendEntityId);
                 }
             }
 
@@ -379,12 +362,45 @@ namespace BitCraft.UI.Randy
                 RefreshData(data);
             }
 
-            private async Task AddRegular(ulong entityId)
+            private async Task RefreshFriend(ulong entityId)
             {
-                var data = await GetData(entityId);
-                using (ManagedContext.New())
+                var connection = SpacetimeService.global;
+                try
                 {
-                    SetAndSortRegulars(new RishList<FriendData> { State.regulars, data });
+                    var data = await GetData(entityId);
+                    if (!IsMounted || connection == null || connection != SpacetimeService.global) return;
+
+                    // The friendship may have been removed or moved between lists during the lookup.
+                    var friend = connection.Db.FriendsState.OwnerFriendEntityId
+                        .Filter((Player.LocalEntityId, entityId)).FirstOrDefault();
+                    if (friend == null) return;
+
+                    if (CachedData.TryGetValue(entityId, out var currentData))
+                    {
+                        data = currentData;
+                    }
+                    else
+                    {
+                        CachedData.Add(entityId, data);
+                    }
+
+                    RemoveRegular(entityId);
+                    RemoveFavorite(entityId);
+                    using (ManagedContext.New())
+                    {
+                        if (friend.IsFavorite)
+                        {
+                            SetAndSortFavorites(new RishList<FriendData> { State.favorites, data });
+                        }
+                        else
+                        {
+                            SetAndSortRegulars(new RishList<FriendData> { State.regulars, data });
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    if (IsMounted) Log.Exception(ex);
                 }
             }
             private void RemoveRegular(ulong entityId)
@@ -404,14 +420,6 @@ namespace BitCraft.UI.Randy
                 }
             }
 
-            private async Task AddFavorite(ulong entityId)
-            {
-                var data = await GetData(entityId);
-                using (ManagedContext.New())
-                {
-                    SetAndSortFavorites(new RishList<FriendData> { State.favorites, data });
-                }
-            }
             private void RemoveFavorite(ulong entityId)
             {
                 using (ManagedContext.New())
@@ -458,9 +466,9 @@ namespace BitCraft.UI.Randy
                     }
 
                     var aSameRegion = a.regionIndex == State.regionIndex;
-                    var bSameRegion = a.regionIndex == State.regionIndex;
+                    var bSameRegion = b.regionIndex == State.regionIndex;
 
-                    if (a.online && aSameRegion != bSameRegion)
+                    if (aVisible && aSameRegion != bSameRegion)
                     {
                         return aSameRegion ? -1 : 1;
                     }
@@ -541,8 +549,8 @@ namespace BitCraft.UI.Randy
                             var userState = userStateResults[0];
                             identity = userState.Identity;
 
-                            IdentityByEntityId.Add(entityId, identity);
-                            EntityIdByIdentity.Add(identity, entityId);
+                            IdentityByEntityId[entityId] = identity;
+                            EntityIdByIdentity[identity] = entityId;
                         }
                         else
                         {
@@ -564,7 +572,7 @@ namespace BitCraft.UI.Randy
                     if (claimMemberState == null)
                     {
                         var claimMemberResults = await SpacetimeService.global.Db.ClaimMemberState.RemoteQuery($"WHERE player_entity_id = {entityId}");
-                        claimEntityId = claimMemberResults.Length > 0 ? claimMemberResults[0].EntityId : 0;
+                        claimEntityId = claimMemberResults.Length > 0 ? claimMemberResults[0].ClaimEntityId : 0;
                     }
                     else
                     {
@@ -582,8 +590,6 @@ namespace BitCraft.UI.Randy
                         claimEntityId = claimEntityId,
                         isLocalPlayerFriend = isLocalPlayerFriend,
                     };
-
-                    CachedData.Add(entityId, data);
                 }
 
                 return data;
@@ -638,7 +644,7 @@ namespace BitCraft.UI.Randy
                     Global.VisibilityType.Public => true,
                     Global.VisibilityType.FriendsAndClaim => isLocalPlayerFriend || (claimEntityId > 0 && claimEntityId == localPlayerClaimEntityId),
                     Global.VisibilityType.Friends => isLocalPlayerFriend,
-                    Global.VisibilityType.Private => false
+                    _ => false
                 };
             }
         }

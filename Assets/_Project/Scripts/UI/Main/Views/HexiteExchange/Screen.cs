@@ -21,6 +21,7 @@ namespace BitCraft.UI.Randy
                                 Tab.PremiumItems => "hexite-exchange-premium-items",
                                 Tab.Services => "hexite-exchange-services",
                                 Tab.HexiteShards => "hexite-exchange-hexite-shards",
+                                _ => null
                             },
                             "flex-grow-1",
                             "p-8"

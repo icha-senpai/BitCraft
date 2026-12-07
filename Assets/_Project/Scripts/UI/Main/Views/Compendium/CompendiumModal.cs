@@ -61,6 +61,7 @@ namespace BitCraft.UI.Randy
                             entityNavigationAction: Sappy.OnEntityNavigation),
                         Tab.Biomes => BiomesScreen.Create(initialSelectedEntityId: State.selectedEntityId),
                         // Tab.Guides => GuidesScreen.Create(),
+                        _ => Element.Null
                     }
                 });
             }

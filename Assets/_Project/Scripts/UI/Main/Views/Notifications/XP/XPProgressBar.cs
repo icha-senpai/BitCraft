@@ -8,7 +8,7 @@ namespace BitCraft.UI.Randy
 {
     public partial class XPNotifications
     {
-        public partial class XPProgressBar : RishElement<XPProgressBarProps, XPProgressBarState>, IPropsListener
+        public partial class XPProgressBar : RishElement<XPProgressBarProps, XPProgressBarState>, IPropsListener, IMountingListener
         {
             private TweenAnimationId<float> AnimationId { get; set; }
 
@@ -20,12 +20,15 @@ namespace BitCraft.UI.Randy
                 }
 
                 AnimationId.Stop();
-                AnimationId = DoMotion.Tween(GetValue, SetValue, Props.targetValue, duration: 2.5f, Ease.ExpoOut).OnComplete(SappyProps.OnExpiration);
+                AnimationId = DoMotion.Tween(GetValue, SetValue, Props.targetValue, duration: CardDuration, Ease.ExpoOut);
             }
             void IPropsListener.PropsWillChange()
             {
                 AnimationId.Stop();
             }
+
+            void IMountingListener.ElementDidMount() { }
+            void IMountingListener.ElementWillUnmount() => AnimationId.Stop();
 
             protected override Element Render()
             {
@@ -71,9 +74,6 @@ namespace BitCraft.UI.Randy
             public Notification.Type type;
             public int startValue;
             public int targetValue;
-
-            [IgnoreComparison]
-            public Action onExpiration;
         }
 
         [RishValueType]

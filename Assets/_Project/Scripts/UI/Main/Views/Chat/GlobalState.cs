@@ -168,12 +168,9 @@ namespace BitCraft.UI.Randy
             private static void SetupTab2() => SetupTab(2);
             private static void SetupTab(int index)
             {
-                var prefs = index switch
-                {
-                    0 => UserPrefs.ChatTab0,
-                    1 => UserPrefs.ChatTab1,
-                    2 => UserPrefs.ChatTab2
-                };
+                var prefs = UserPrefs.GetChatTab(index);
+                if (prefs == null) return;
+
                 var messages = TabMessages[index];
                 messages.Clear();
                 foreach (var message in AllMessages)

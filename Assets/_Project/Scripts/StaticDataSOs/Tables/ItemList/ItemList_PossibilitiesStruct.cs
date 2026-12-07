@@ -52,16 +52,23 @@ namespace BitCraft.StaticData
 
         private List<ItemListPossibility> PossibilitiesToSats()
         {
+            bool boostCommon = ProductionBalance.IsMixedGatheringOutputList(this);
             return possibilities.Select(p => new ItemListPossibility()
             {
                 Probability = p.probability,
-                Items = ItemAndQuantityToSats(p.itemStacks)
+                Items = ItemAndQuantityToSats(p.itemStacks, boostCommon)
             }).ToList();
         }
 
-        private List<ItemStack> ItemAndQuantityToSats(List<Stack> itemStacks)
+        private List<ItemStack> ItemAndQuantityToSats(List<Stack> itemStacks, bool boostCommon)
         {
-            return itemStacks.Select(stack => stack.ToSats()).ToList();
+            return itemStacks.Select(stack =>
+            {
+                var value = stack.ToSats();
+                if (boostCommon && ProductionBalance.IsCommonMaterial(stack))
+                    value.Quantity *= 4;
+                return value;
+            }).ToList();
         }
     }
 }

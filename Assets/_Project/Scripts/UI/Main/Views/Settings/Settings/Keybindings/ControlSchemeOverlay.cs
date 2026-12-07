@@ -51,7 +51,8 @@ namespace BitCraft.UI.Randy
             {
                 ControlScheme.LeftClickToInteract => "Left click to Interact",
                 ControlScheme.LeftClickToMove => "Left click to Move",
-                ControlScheme.WASD => "WASD"
+                ControlScheme.WASD => "WASD",
+                _ => string.Empty
             };
 
             private void OnConfirm() => Props.confirmAction?.Invoke((ControlScheme)State.controlSchemeIndex);

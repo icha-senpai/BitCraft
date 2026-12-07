@@ -334,6 +334,23 @@ namespace BitCraft
         {
             // Deployables and placeables both use the pseudo-entity placement flow.
             (var coord, var dir) = MainSceneController.Shared.GetProjectSitePlacement();
+            if (PlaceProjectSiteController.CurrentPseudoEntity is PseudoPlaceable { IsPlantingBrush: true } planting)
+            {
+                var targets = planting.GetPlantingTargets(planting.GetFootprint(coord), out var error);
+                if (targets.Count == 0)
+                {
+                    if (error != null)
+                    {
+                        UIEvents.RaiseEvent(UIEventType.BlueprintPlacementReject);
+                        UIState.ShowBannerNotification(error, NotificationSeverity.ActionDenied);
+                    }
+
+                    return false;
+                }
+
+                return LocalPlayerAction.PlantSeeds(coord, dir, planting, targets) && !Chaining;
+            }
+
             var placementError = PlaceProjectSiteController.CurrentPseudoEntity.IsValidPlacement(
                 coord,
                 PlaceProjectSiteController.CurrentPseudoEntity.GetFootprint(coord),

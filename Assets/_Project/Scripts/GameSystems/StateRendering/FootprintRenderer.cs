@@ -248,13 +248,16 @@ namespace BitCraft
             foreach (var kvp in _footprints)
             {
                 var center = GetLocation(kvp.Key);
-                var footprint = kvp.Key == PlaceProjectSiteController.CurrentPseudoEntity?.EntityId ?
-                    PlaceProjectSiteController.CurrentPseudoEntity.GetFootprint(center) :
+                var pseudoEntity = kvp.Key == PlaceProjectSiteController.CurrentPseudoEntity?.EntityId
+                    ? PlaceProjectSiteController.CurrentPseudoEntity
+                    : null;
+                var planting = pseudoEntity is PseudoPlaceable { IsPlantingBrush: true } brush ? brush : null;
+                var footprint = pseudoEntity != null ? pseudoEntity.GetFootprint(center) :
                     new List<(SmallHexTile, FootprintType)>(1) { (center, FootprintType.Hitbox) };
 
                 var buildingElevation = 0;
                 var flatSurface = true;
-                for (var i = 0; i != footprint.Count; ++i)
+                for (var i = 0; planting == null && i != footprint.Count; ++i)
                 {
                     var (coord, type) = footprint[i];
                     if (type != FootprintType.Perimeter)
@@ -266,9 +269,9 @@ namespace BitCraft
                 }
 
                 var isCompletelyBlocked = invalidDimension || !flatSurface;
-                if (kvp.Key == PlaceProjectSiteController.CurrentPseudoEntity?.EntityId)
+                if (pseudoEntity != null && planting == null)
                 {
-                    isCompletelyBlocked |= PlaceProjectSiteController.CurrentPseudoEntity.IsValidPlacement(center, footprint, out var _) != null;
+                    isCompletelyBlocked |= pseudoEntity.IsValidPlacement(center, footprint, out var _) != null;
                 }
 
                 var isFloatingPlatform = PlaceProjectSiteController.CurrentPseudoEntity is PseudoBuilding { IsFloatingPlatform: true } &&
@@ -276,17 +279,26 @@ namespace BitCraft
                 for (var i = 0; i != footprint.Count; ++i)
                 {
                     var (coord, type) = footprint[i];
+                    var tile = kvp.Value[i];
+                    var skipped = planting != null && PseudoPlaceable.IsPlantingTileOccupied(coord);
+                    tile.renderer.enabled = !skipped;
+                    if (skipped)
+                    {
+                        continue;
+                    }
+
                     //Draw floating platform tiles just above the deck of the ghost so the placement validity stays visible
                     var elevation = isFloatingPlatform ? FloatingPlatformDesc.PlacementElevation(coord) + 0.05f : GetSlantedElevation(coord);
-                    var tile = kvp.Value[i];
                     tile.gameObject.transform.position = coord.ToCenterPosition(elevation: elevation) + Vector3.up * 0.01f;
                     tile.gameObject.transform.rotation = Quaternion.identity;
 
                     var isPerimeter = type == FootprintType.Perimeter;
                     var isBlocked = isCompletelyBlocked;
-                    if (kvp.Key == PlaceProjectSiteController.CurrentPseudoEntity?.EntityId)
+                    if (pseudoEntity != null)
                     {
-                        isBlocked |= PlaceProjectSiteController.CurrentPseudoEntity.IsValidTilePlacement(coord, type) != null;
+                        isBlocked |= (planting != null
+                            ? planting.ValidatePlantingTile(coord)
+                            : pseudoEntity.IsValidTilePlacement(coord, type)) != null;
                     }
 
                     var footprintType = FootprintVisualType.Building;

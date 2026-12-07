@@ -469,6 +469,27 @@ public class LocalPlayerAction : MonoBehaviour
         SubmitPlaceablePlacement(Player.Local.LocalFloatCoordinates.ParentSmallTile, HexDirection.Ne, placeablePlacementDesc);
     }
 
+    public static bool PlantSeeds(SmallHexTile center, HexDirection direction, PseudoPlaceable planting, List<SmallHexTile> targets)
+    {
+        if (BlockMovement || Player.Local.Animator.TraversalAnimator.IsPlayingBlockingTransition ||
+            RequestManager.Shared.IsQueued(PlayerActionType.PlacePlaceable))
+        {
+            return false;
+        }
+
+        var start = LocalFloatCoordinates;
+        if (targets.All(tile => start.DistanceTo(tile) <= 2f))
+        {
+            Player.Local.StopMove();
+            RequestManager.Shared.PlantSeeds(planting, direction, targets);
+            return true;
+        }
+
+        var path = WorldPathFinder.ShortestPathToOneOfNeighbors(start, center, new HashSet<SmallHexTile> { center },
+            isInvalidDestination: destination => targets.Any(tile => destination.DistanceTo(tile) > 2f));
+        return path.FoundPathToTarget && FollowPath(path, () => RequestManager.Shared.PlantSeeds(planting, direction, targets));
+    }
+
     private static void SubmitPlaceablePlacement(SmallHexTile target, HexDirection direction, PlaceablePlacementDesc placeablePlacementDesc)
     {
         if (TryGetFullPlaceableGroup(placeablePlacementDesc, out var fullPlaceableGroup))

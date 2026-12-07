@@ -71,9 +71,9 @@ namespace BitCraft.UI.Randy
                                     ? ContentVisualState.Error
                                     : Props.visualState switch
                                     {
-                                        VisualState.Normal => ContentVisualState.Normal,
                                         VisualState.Hovered => ContentVisualState.Hovered,
-                                        VisualState.Pressed => ContentVisualState.Pressed
+                                        VisualState.Pressed => ContentVisualState.Pressed,
+                                        _ => ContentVisualState.Normal
                                     });
 
                     if (Props.globalCooldown > 0 && !isDisabled && !coolingDown)
@@ -256,7 +256,8 @@ namespace BitCraft.UI.Randy
                                     color: SmallBadge.Color.Red,
                                     icon: Props.error switch
                                     {
-                                        ErrorType.NotEnoughStamina => BasicIcons.Stamina
+                                        ErrorType.NotEnoughStamina => BasicIcons.Stamina,
+                                        _ => BasicIcons.Exclaim
                                     }))
                             : Element.Null
                     }));

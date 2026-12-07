@@ -57,6 +57,7 @@ namespace BitCraft.DeveloperTools
                 1 => "Player Ghost Enabled",
                 2 => "Enemy Ghosts Enabled",
                 3 => "Player Ghost + Enemy Ghosts Enabled",
+                _ => string.Empty
             }, new GUIStyle
             {
                 fontSize = textSize,

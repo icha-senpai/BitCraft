@@ -13,6 +13,13 @@ use crate::{
     unwrap_or_err,
 };
 
+const FILL_BUCKET_FROM_WATER_RECIPE_ID: i32 = 1;
+
+pub(super) fn award_water_bucket_experience(ctx: &ReducerContext, actor_id: u64, bucket_count: i32) {
+    ExperienceState::add_experience(ctx, actor_id, SkillType::Cooking as i32, bucket_count);
+    ExperienceState::add_experience(ctx, actor_id, SkillType::Construction as i32, bucket_count);
+}
+
 pub fn event_delay_recipe_id(ctx: &ReducerContext, request: &PlayerItemConvertRequest) -> (Duration, Option<i32>) {
     let conversion_recipe = match ctx
         .db
@@ -173,6 +180,10 @@ fn reduce(ctx: &ReducerContext, actor_id: u64, request: &PlayerItemConvertReques
             return Err("Not enough room in inventory to convert".into());
         }
         discovery.commit(ctx);
+
+        if item_conversion_recipe.id == FILL_BUCKET_FROM_WATER_RECIPE_ID {
+            award_water_bucket_experience(ctx, actor_id, conversion_count);
+        }
     }
 
     player_action_helpers::post_reducer_update_cargo(ctx, actor_id);

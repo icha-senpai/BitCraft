@@ -14,6 +14,7 @@ public class AbilityExtract : AbilityBase
     private ulong ResourceEntityId { get; set; }
     private ResourceState ResourceState => ResourceState.Get(ResourceEntityId);
     private ExtractionRecipeDesc Recipe => ExtractionRecipeDesc.GetRecipeFromResource(ResourceState?.ResourceId ?? 0);
+    private bool IsFishingFromMount => Player.Local.Deployable?.IsMount == true && Recipe?.GetSkillType() == SkillType.Fishing;
 
     public AbilityExtract(ulong resourceEntityId)
     {
@@ -88,10 +89,11 @@ public class AbilityExtract : AbilityBase
             }
             */
 
-            var resourceLargeTile = ResourceState.GetLocation(ResourceEntityId).Value.ToLargeTileCenter().ParentLargeTile;
-            if (TerrainChunks.TryGetIsCellSubmerged(resourceLargeTile, out var isSubmerged))
+            if (!IsFishingFromMount)
             {
-                if ((Player.Local.Deployable.Description.MovementType == MovementType.Water) != isSubmerged)
+                var resourceLargeTile = ResourceState.GetLocation(ResourceEntityId).Value.ToLargeTileCenter().ParentLargeTile;
+                if (TerrainChunks.TryGetIsCellSubmerged(resourceLargeTile, out var isSubmerged) &&
+                    (Player.Local.Deployable.Description.MovementType == MovementType.Water) != isSubmerged)
                 {
                     errorMessage = $"Can't {Recipe.VerbPhrase} from this deployable";
                     return false;
@@ -258,6 +260,15 @@ public class AbilityExtract : AbilityBase
 
     protected override void DeployablePathfinding(System.Action atDestination, float deployableRadius, MovementType deployableMovementType)
     {
+        if (IsFishingFromMount)
+        {
+            // Approach casting range, not the elevation of the fish school under the water.
+            var path = WorldPathFinder.ShortestPathToNeighbor(Player.Local.Deployable.LocalFloatCoordinates,
+                Target.ParentSmallTile, maxCliffHeight: 30, distanceFromTarget: ActivationRange + deployableRadius);
+            LocalPlayerAction.FollowPath(path, atDestination);
+            return;
+        }
+
         LocalPlayerAction.FollowDeployablePathToResource(ResourceState, deployableMovementType, (int)(ActivationRange + deployableRadius), atDestination);
     }
 

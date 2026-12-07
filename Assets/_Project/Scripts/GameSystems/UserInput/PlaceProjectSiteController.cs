@@ -231,6 +231,11 @@ public class PlaceProjectSiteController : MonoBehaviour
             {
                 c.enabled = false;
             }
+
+            if (CurrentPseudoEntity is PseudoPlaceable { IsPlantingBrush: true } planting)
+            {
+                FootprintRenderer.AddPseudoFootprint(planting, allowPartiallySubmerged: false);
+            }
         });
     }
 

@@ -47,7 +47,8 @@ namespace BitCraft.UI.Randy
                             SupportActions.GrantCollectible => GrantEntitySupport.Create(new GrantEntitySupportProps(Props)
                             {
                                 type = EntityType.Collectible
-                            })
+                            }),
+                            _ => Element.Null
                         }
                     });
             }

@@ -4,7 +4,6 @@ namespace BitCraft.UI.Randy
     {
         public static string GetIcon(this Tier tier) => tier.v switch
         {
-            0 => BasicIcons.Claim,
             1 => SimplifiedIcons.Tier1,
             2 => SimplifiedIcons.Tier2,
             3 => SimplifiedIcons.Tier3,
@@ -14,7 +13,8 @@ namespace BitCraft.UI.Randy
             7 => SimplifiedIcons.Tier7,
             8 => SimplifiedIcons.Tier8,
             9 => SimplifiedIcons.Tier9,
-            10 => SimplifiedIcons.Tier10
+            10 => SimplifiedIcons.Tier10,
+            _ => BasicIcons.Claim
         };
     }
 }

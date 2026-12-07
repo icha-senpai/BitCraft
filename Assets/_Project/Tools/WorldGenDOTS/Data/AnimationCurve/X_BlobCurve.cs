@@ -375,8 +375,11 @@ namespace BitCraft._Project.Tools.WorldGenDOTS.Data.AnimationCurve
             {
                 var key0 = keys[0];
                 var timeBuilder = builder.Allocate(ref data.m_Header.Times, 4);
-                timeBuilder[0] = timeBuilder[1] = timeBuilder[2] = timeBuilder[3] = key0.time;
-                builder.Allocate(ref data.Segments, 1)[0] = new BlobCurveSegment(key0, key0);
+                for (var i = 0; i < 4; i++)
+                {
+                    SetBlobElement(timeBuilder, i, key0.time);
+                }
+                SetBlobElement(builder.Allocate(ref data.Segments, 1), 0, new BlobCurveSegment(key0, key0));
             }
             else
             {
@@ -385,15 +388,24 @@ namespace BitCraft._Project.Tools.WorldGenDOTS.Data.AnimationCurve
                 for (int i = 0, j = 1; i < segmentCount; i = j++)
                 {
                     var keyI = keys[i];
-                    timeBuilder[j] = keyI.time;
-                    segBuilder[i] = new BlobCurveSegment(keyI, keys[j]);
+                    SetBlobElement(timeBuilder, j, keyI.time);
+                    SetBlobElement(segBuilder, i, new BlobCurveSegment(keyI, keys[j]));
                 }
                 data.m_Header.StartTime = keys[0].time;
-                data.m_Header.EndTime = timeBuilder[keyFrameCount] = keys[segmentCount].time;
-                timeBuilder[0] = float.MaxValue;
-                timeBuilder[keyFrameCount + 1] = float.MinValue;
+                data.m_Header.EndTime = keys[segmentCount].time;
+                SetBlobElement(timeBuilder, keyFrameCount, data.m_Header.EndTime);
+                SetBlobElement(timeBuilder, 0, float.MaxValue);
+                SetBlobElement(timeBuilder, keyFrameCount + 1, float.MinValue);
             }
             return builder.CreateBlobAssetReference<X_BlobCurve>(allocator);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void SetBlobElement<T>(BlobBuilderArray<T> array, int index, T value) where T : struct
+        {
+            // A direct assignment through this ref-returning indexer crashes the bundled Rish analyzer.
+            ref var element = ref array[index];
+            element = value;
         }
 
         [Conditional("ENABLE_UNITY_COLLECTIONS_CHECKS")]

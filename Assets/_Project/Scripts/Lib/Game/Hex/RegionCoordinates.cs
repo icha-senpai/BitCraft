@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-public struct RegionCoordinates
+public struct RegionCoordinates : IEquatable<RegionCoordinates>
 {
     public byte X, Z;
 
@@ -39,4 +39,8 @@ public struct RegionCoordinates
     {
         return !(a == b);
     }
+
+    public bool Equals(RegionCoordinates other) => this == other;
+    public override bool Equals(object obj) => obj is RegionCoordinates other && Equals(other);
+    public override int GetHashCode() => (X << 8) | Z;
 }

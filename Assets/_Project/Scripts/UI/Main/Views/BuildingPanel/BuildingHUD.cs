@@ -93,7 +93,8 @@ namespace BitCraft.UI.Randy
             Tabs.PillarShaping => "Pillar Shaping",
             Tabs.Claim => "Claim",
             Tabs.Planting => "Planting",
-            Tabs.Empire => "Empire"
+            Tabs.Empire => "Empire",
+            _ => string.Empty
         };
     }
 

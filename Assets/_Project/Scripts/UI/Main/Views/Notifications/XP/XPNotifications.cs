@@ -1,5 +1,5 @@
-using System.Linq;
 using BitCraft.Spacetime;
+using Motion;
 using RishUI;
 using RishUI.MemoryManagement;
 using Sappy;
@@ -11,6 +11,11 @@ namespace BitCraft.UI.Randy
     {
         public enum Position { HUD, NameTag }
 
+        private const float CardDuration = 1.25f;
+        private const float IdleTimeout = 3f;
+        private CountdownId CardTimer { get; set; }
+        private CountdownId IdleTimer { get; set; }
+
         void IMountingListener.ElementDidMount()
         {
             SpacetimeService.conn.Db.ExperienceState.OnUpdate += Sappy.OnExperienceUpdate;
@@ -20,6 +25,12 @@ namespace BitCraft.UI.Randy
         {
             SpacetimeService.conn.Db.ExperienceState.OnUpdate -= Sappy.OnExperienceUpdate;
             UserPrefs.ShowExperienceBarOnCharacter.ValueChanged -= Sappy.OnPositionPrefChanged;
+            CardTimer.Stop();
+            IdleTimer.Stop();
+            if (Props.position == Position.HUD && State.currentNotification != null)
+            {
+                PopupEvents.RaiseCloseEvent(PopupType.GainedXPNotification);
+            }
         }
 
         void IPropsListener.PropsDidChange()
@@ -61,17 +72,18 @@ namespace BitCraft.UI.Randy
                 },
                 skillId: notification.skillId,
                 startValue: notification.startValue,
-                targetValue: notification.targetValue,
-                onExpiration: Sappy.Dequeue);
+                targetValue: notification.targetValue);
         }
 
         [SapTarget(typeof(RemoteTableHandle<EventContext, ExperienceState>.UpdateEventHandler))]
         private void OnExperienceUpdate(EventContext dbEvent, ExperienceState oldState, ExperienceState newState)
         {
-            if (Player.LocalEntityId != newState.EntityId) return;
+            if (Player.LocalEntityId != newState.EntityId || (Props.position == Position.NameTag && !State.show)) return;
 
             var oldStacks = oldState.ExperienceStacks;
             var newStacks = newState.ExperienceStacks;
+            var wasShowing = State.currentNotification != null;
+            var gainedExperience = false;
             for (int i = 0, n = newStacks.Count; i < n; i++)
             {
                 var oldXp = oldStacks[i];
@@ -88,15 +100,34 @@ namespace BitCraft.UI.Randy
                     startValue = oldXp.Quantity,
                     targetValue = newXp.Quantity
                 });
+                gainedExperience = true;
+            }
+
+            if (gainedExperience)
+            {
+                IdleTimer.Stop();
+                IdleTimer = DoMotion.Countdown(IdleTimeout, Sappy.Clear);
+                if (Props.position == Position.HUD && ShouldPlayXpSound(dbEvent, wasShowing))
+                {
+                    PopupEvents.RaiseOpenEvent(PopupType.GainedXPNotification);
+                }
             }
         }
 
+        private static bool ShouldPlayXpSound(EventContext dbEvent, bool wasShowing) =>
+            dbEvent?.Event is Event<Reducer>.Reducer { ReducerEvent: { Reducer: Reducer.Extract extract } }
+                ? RequestManager.Shared.TryConsumeExtractionXpSound(extract.Request)
+                : !wasShowing;
+
         [SapTarget]
-        private void OnPositionPrefChanged(bool newValue) => SetShow(Props.position switch
+        private void OnPositionPrefChanged(bool newValue)
         {
-            Position.HUD => !newValue,
-            Position.NameTag => newValue
-        });
+            SetShow(Props.position == Position.HUD ? !newValue : newValue);
+            if (Props.position == Position.NameTag && !newValue)
+            {
+                Clear();
+            }
+        }
 
         private void Enqueue(NotificationDetails notification)
         {
@@ -104,19 +135,20 @@ namespace BitCraft.UI.Randy
             {
                 var notifications = new RishList<NotificationDetails> { State.notifications };
 
-                if (notifications.Count > 0)
+                var existingIndex = 0;
+                while (existingIndex < notifications.Count && notifications[existingIndex].skillId != notification.skillId)
                 {
-                    var latestIndex = notifications.Count - 1;
-                    var latest = notifications[latestIndex];
-                    if (latest.skillId == notification.skillId)
+                    existingIndex++;
+                }
+
+                if (existingIndex < notifications.Count)
+                {
+                    notifications[existingIndex] = new NotificationDetails
                     {
-                        notifications[latestIndex] = new NotificationDetails
-                        {
-                            skillId = notification.skillId,
-                            startValue = latest.startValue,
-                            targetValue = notification.targetValue
-                        };
-                    }
+                        skillId = notification.skillId,
+                        startValue = notifications[existingIndex].startValue,
+                        targetValue = notification.targetValue
+                    };
                 }
                 else
                 {
@@ -134,9 +166,10 @@ namespace BitCraft.UI.Randy
         [SapTarget]
         private void Dequeue()
         {
+            CardTimer.Stop();
             if (State.notifications.Count <= 0)
             {
-                SetCurrentNotification(null);
+                Clear();
                 return;
             }
             SetCurrentNotification(State.notifications[0]);
@@ -149,6 +182,25 @@ namespace BitCraft.UI.Randy
                     notifications.Add(State.notifications[i]);
                 }
                 SetNotifications(notifications);
+            }
+
+            CardTimer = DoMotion.Countdown(CardDuration, Sappy.Dequeue);
+        }
+
+        [SapTarget]
+        private void Clear()
+        {
+            CardTimer.Stop();
+            IdleTimer.Stop();
+            var wasShowing = State.currentNotification != null;
+            SetCurrentNotification(null);
+            using (ManagedContext.New())
+            {
+                SetNotifications(new RishList<NotificationDetails>());
+            }
+            if (Props.position == Position.HUD && wasShowing)
+            {
+                PopupEvents.RaiseCloseEvent(PopupType.GainedXPNotification);
             }
         }
     }

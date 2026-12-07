@@ -18,9 +18,9 @@ namespace BitCraft.UI.Randy
                 },
                 spriteAddress: Props.blur.v switch
                 {
-                    1 => "UI/shadow-diamond-8blur",
                     2 => "UI/shadow-diamond-16blur",
-                    3 => "UI/shadow-diamond-32blur"
+                    3 => "UI/shadow-diamond-32blur",
+                    _ => "UI/shadow-diamond-8blur"
                 });
         }
     }

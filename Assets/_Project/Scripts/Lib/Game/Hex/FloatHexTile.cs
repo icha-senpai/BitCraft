@@ -194,6 +194,8 @@ namespace BitCraft
             return Coordinates == other.Coordinates;
         }
 
+        public override bool Equals(object obj) => obj is FloatHexTile other && Equals(other);
+
         public static explicit operator SmallHexTile(FloatHexTile coord)
         {
             return SmallHexTile.FromPosition(coord.ToCenterPositionVector2(), coord.Dimension); //TODO this is a hack, but solving it properly is... problematic

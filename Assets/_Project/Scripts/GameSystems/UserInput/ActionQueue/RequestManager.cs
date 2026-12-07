@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using BitCraft.Spacetime;
 using System;
+using System.Runtime.CompilerServices;
 using ChatMessage = BitCraft.Spacetime.PlayerChatPostMessageRequest;
 using PocketKey = BitCraft.Spacetime.PocketKey;
 using BitCraft;
@@ -59,6 +60,7 @@ public class RequestManager
         public ulong Target;
         public Type ReducerType; // for error handling
         public Action Resume; // Action to resume
+        public Func<bool> Ready;
     }
 
     // List of actions to resume after a reconnect
@@ -205,7 +207,8 @@ public class RequestManager
         {
             // Wait for next request if set on a time stamp
             var request = data.QueuedCalls.Peek();
-            while (request.EndTimeStamp > Time.time)
+            while (request.EndTimeStamp > Time.time ||
+                   (request.Ready != null && SpacetimeService.conn?.IsActive == true && !request.Ready()))
             {
                 yield return null;
                 if (data.QueuedCalls.Count > 0)
@@ -316,20 +319,47 @@ public class RequestManager
         SpacetimeService.conn.Reducers.DeployableFollow(request);
     }
 
-    public void Extract(ulong targetResourceEntityId, ExtractionRecipeDesc recipe, bool clearFromClaim, ulong? previousTimestamp = null)
+    private sealed class ExtractionXpSound
+    {
+        public bool Played;
+    }
+
+    private readonly ConditionalWeakTable<PlayerExtractRequest, ExtractionXpSound> _extractionXpSounds = new();
+
+    internal bool TryConsumeExtractionXpSound(PlayerExtractRequest request)
+    {
+        if (!_extractionXpSounds.TryGetValue(request, out var sound) || sound.Played)
+        {
+            return false;
+        }
+
+        sound.Played = true;
+        return true;
+    }
+
+    public void Extract(ulong targetResourceEntityId, ExtractionRecipeDesc recipe, bool clearFromClaim, PlayerExtractRequest previousHit = null)
     {
         var stats = SpacetimeService.conn.Db.CharacterStatsState.EntityId.Find(Player.LocalEntityId);
         var skillSpeed = stats.GetSkillSpeed(recipe.GetSkillType());
         var gatherSpeed = stats.GetStat(CharacterStatType.GatheringSpeed);
         var gatherTimeMultiplier = 1f / (skillSpeed + gatherSpeed - 1f);
         var delay = recipe.TimeRequirement * gatherTimeMultiplier;
-        var (serverStartTimestamp, serverEndTimestamp, clientEndTimestamp) = GetRequestTiming(previousTimestamp, delay);
+        var (serverStartTimestamp, serverEndTimestamp, clientEndTimestamp) = GetRequestTiming(previousHit?.Timestamp, delay);
+        // Share one XP ding across auto-repeated hits, regardless of step time.
+        var xpSound = previousHit != null && _extractionXpSounds.TryGetValue(previousHit, out var previousSound)
+            ? previousSound
+            : new ExtractionXpSound();
 
         ProcessPlayerQueueRequest(PlayerActionType.Extract.GetLayer(),
           new QueuedReducerCall() { Call = () => SpacetimeService.conn.Reducers.ExtractStart(CreateRequest(serverStartTimestamp, clearFromClaim)), ReducerType = typeof(Reducer.ExtractStart) },
           new QueuedReducerCall()
           {
-              Call = () => SpacetimeService.conn.Reducers.Extract(CreateRequest(serverEndTimestamp, clearFromClaim)),
+              Call = () =>
+              {
+                  var request = CreateRequest(serverEndTimestamp, clearFromClaim);
+                  _extractionXpSounds.Add(request, xpSound);
+                  SpacetimeService.conn.Reducers.Extract(request);
+              },
               Type = PlayerActionType.Extract,
               EndTimeStamp = clientEndTimestamp,
               Target = targetResourceEntityId,
@@ -1770,14 +1800,121 @@ public class RequestManager
         );
     }
 
+    public void PlantSeeds(PseudoPlaceable planting, HexDirection direction, IReadOnlyList<SmallHexTile> tiles)
+    {
+        if (GameInitializer.Shared.IsReconnecting || tiles.Count == 0 || IsQueued(PlayerActionType.PlacePlaceable))
+        {
+            return;
+        }
+
+        var layer = PlayerActionType.PlacePlaceable.GetLayer();
+        var data = GetData(layer);
+        if (data.QueuedCalls.Count > 0)
+        {
+            PlayerCancel();
+        }
+
+        var recipe = planting.Recipe;
+        var player = Player.Local;
+        var groups = SpacetimeService.conn.Db.PlaceableGroupDesc.Iter()
+            .Where(group => group.PlaceableIds.Contains(recipe.PlacedPlaceableId)).ToArray();
+        SmallHexTile? awaitingTile = null;
+        var acknowledgementDeadline = 0f;
+        var stopped = false;
+        bool PreviousPlantingFinished() => !awaitingTile.HasValue || Time.realtimeSinceStartup >= acknowledgementDeadline ||
+            (PseudoPlaceable.IsPlantingTileOccupied(awaitingTile.Value) &&
+             PlayerActionState.GetLayer(player.EntityId, layer)?.ActionType == PlayerActionType.None);
+
+        foreach (var tile in tiles)
+        {
+            var (start, finish) = CreatePlaceableCalls(tile, recipe, direction, false);
+            var sendStart = start.Call;
+            var sendFinish = finish.Call;
+            var started = false;
+            // Wait for the previous placement and its action cleanup before starting another.
+            start.Ready = PreviousPlantingFinished;
+            start.Call = () =>
+            {
+                if (awaitingTile.HasValue && Time.realtimeSinceStartup >= acknowledgementDeadline)
+                {
+                    stopped = true;
+                }
+                awaitingTile = null;
+
+                if (stopped || PseudoPlaceable.IsPlantingTileOccupied(tile) || planting.ValidatePlantingTile(tile) != null)
+                {
+                    return;
+                }
+
+                var owned = SpacetimeService.conn.Db.PlaceableState.OwnerEntityId.Filter(player.EntityId);
+                var fullGroup = groups.FirstOrDefault(group =>
+                    owned.Count(placeable => group.PlaceableIds.Contains(placeable.PlaceableId)) >= group.PlacementLimit);
+                if (fullGroup != null)
+                {
+                    UIState.ShowBannerNotification($"You can only place {fullGroup.PlacementLimit} {fullGroup.Name}", NotificationSeverity.ActionDenied);
+                    stopped = true;
+                    return;
+                }
+
+                var nearby = InventoryState.GetNearbyDeployableInventories(player, tile);
+                if (InventoryState.GetNearbyPlayerInventories(player, nearby).Sum(i => i.QuantityOf(recipe.InputItem)) < recipe.InputItem.Quantity)
+                {
+                    return;
+                }
+
+                started = true;
+                var buildSpeed = CharacterStatsState.Stat(player.EntityId, CharacterStatType.BuildingSpeed);
+                finish.EndTimeStamp = Time.time + recipe.RequiredTime / Mathf.Max(1f, buildSpeed);
+                sendStart();
+            };
+            // Batch waits are set at the moment an individual tile starts, not at click time.
+            finish.EndTimeStamp = 0f;
+            finish.Call = () =>
+            {
+                if (started)
+                {
+                    awaitingTile = tile;
+                    acknowledgementDeadline = Time.realtimeSinceStartup + 8f;
+                    sendFinish();
+                }
+            };
+            data.QueuedCalls.Enqueue(start);
+            data.QueuedCalls.Enqueue(finish);
+        }
+
+        data.QueuedCalls.Enqueue(new QueuedReducerCall
+        {
+            Type = PlayerActionType.PlacePlaceable,
+            Ready = PreviousPlantingFinished,
+            Call = () => { }
+        });
+
+        if (data.ProcessCoroutine == null)
+        {
+            var coroutine = SharedGameObject.Instance.StartCoroutine(ProcessAllInPlayerQueue(layer));
+            if (data.QueuedCalls.Count > 0)
+            {
+                data.ProcessCoroutine = coroutine;
+            }
+        }
+    }
+
     public void PlaceablePlace(SmallHexTile coord, PlaceablePlacementDesc placeablePlacementDesc, HexDirection direction, bool replaceOldestInFullGroup = false)
     {
-        var placementTarget = unchecked((ulong)(uint)HashCode.Combine(coord, direction, placeablePlacementDesc.Id));
+        var (start, finish) = CreatePlaceableCalls(coord, placeablePlacementDesc, direction, replaceOldestInFullGroup);
+        finish.EndTimeStamp = Time.time + placeablePlacementDesc.RequiredTime;
+        ProcessPlayerQueueRequest(PlayerActionType.PlacePlaceable.GetLayer(), start, finish);
+    }
 
-        ProcessPlayerQueueRequest(PlayerActionType.PlacePlaceable.GetLayer(),
+    private static (QueuedReducerCall, QueuedReducerCall) CreatePlaceableCalls(
+        SmallHexTile coord, PlaceablePlacementDesc placeablePlacementDesc, HexDirection direction, bool replaceOldestInFullGroup)
+    {
+        var placementTarget = unchecked((ulong)(uint)HashCode.Combine(coord, direction, placeablePlacementDesc.Id));
+        return (
             new QueuedReducerCall
             {
                 Call = () => SpacetimeService.conn.Reducers.PlaceablePlaceStart(CreateRequest()),
+                Type = PlayerActionType.PlacePlaceable,
                 Target = placementTarget,
                 ReducerType = typeof(Reducer.PlaceablePlaceStart)
             },
@@ -1785,13 +1922,10 @@ public class RequestManager
             {
                 Call = () => SpacetimeService.conn.Reducers.PlaceablePlace(CreateRequest()),
                 Type = PlayerActionType.PlacePlaceable,
-                EndTimeStamp = Time.time + placeablePlacementDesc.RequiredTime,
                 Target = placementTarget,
                 ReducerType = typeof(Reducer.PlaceablePlace)
             }
         );
-        return;
-
         PlayerPlaceablePlaceRequest CreateRequest()
         {
             return new PlayerPlaceablePlaceRequest

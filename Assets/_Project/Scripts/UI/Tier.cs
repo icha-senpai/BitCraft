@@ -20,7 +20,6 @@ namespace BitCraft.UI.Randy
 
         public override string ToString() => _value switch
         {
-            0 => "untiered",
             1 => "tier-1",
             2 => "tier-2",
             3 => "tier-3",
@@ -30,7 +29,8 @@ namespace BitCraft.UI.Randy
             7 => "tier-7",
             8 => "tier-8",
             9 => "tier-9",
-            10 => "tier-10"
+            10 => "tier-10",
+            _ => "untiered"
         };
     }
 }

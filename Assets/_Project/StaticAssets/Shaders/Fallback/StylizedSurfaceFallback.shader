@@ -127,6 +127,9 @@ Shader "BitCraft/Fallback/Stylized Surface"
                 float3 normalWS : TEXCOORD2;
                 float4 tangentWS : TEXCOORD3;
                 float fogFactor : TEXCOORD4;
+                #if defined(DR_GRADIENT_ON)
+                    float gradientPosition : TEXCOORD5;
+                #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -145,6 +148,11 @@ Shader "BitCraft/Fallback/Stylized Surface"
                 o.tangentWS = float4(n.tangentWS, input.tangentOS.w * GetOddNegativeScale());
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
+                #if defined(DR_GRADIENT_ON)
+                    float angle = radians(_GradientAngle);
+                    float2 offset = input.positionOS.xy - float2(_GradientCenterX, _GradientCenterY);
+                    o.gradientPosition = dot(offset, float2(sin(angle), cos(angle)));
+                #endif
                 return o;
             }
 
@@ -191,14 +199,12 @@ Shader "BitCraft/Fallback/Stylized Surface"
                     color = lerp(color * _ColorDimExtra.rgb, color, CelStep(ndotl, _SelfShadingSizeExtra, _ShadowEdgeSizeExtra));
                 #endif
 
-                color *= lerp(half3(1, 1, 1), tex.rgb, _TextureImpact);
-
+                // Blend the paint colours before applying albedo so the gradient cannot erase surface detail.
                 #if defined(DR_GRADIENT_ON)
-                    float angle = radians(_GradientAngle);
-                    float2 p = input.positionWS.xy - float2(_GradientCenterX, _GradientCenterY);
-                    float along = p.x * sin(angle) + p.y * cos(angle);
-                    color = lerp(color, _ColorGradient.rgb, saturate(along / max(_GradientSize, 0.0001) + 0.5));
+                    float gradient = saturate(input.gradientPosition / max(_GradientSize, 0.0001) + 0.5);
+                    color = lerp(color, _ColorGradient.rgb, gradient);
                 #endif
+                color *= lerp(half3(1, 1, 1), tex.rgb, _TextureImpact);
 
                 float3 viewDir = normalize(GetWorldSpaceViewDir(input.positionWS));
                 #if defined(DR_SPECULAR_ON)

@@ -48,6 +48,8 @@ namespace BitCraft.UI.Randy
 
             protected override Element Render()
             {
+                if (TabPrefs == null) return Element.Null;
+
                 var userPrefs = new RishList<RishString>
                 {
                     TabPrefs.Name.Name,

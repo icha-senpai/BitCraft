@@ -34,24 +34,24 @@ namespace BitCraft.UI.Randy
 
         public string GetName() => _value switch
         {
-            0 => "Basic",
             1 => "Common",
             2 => "Uncommon",
             3 => "Rare",
             4 => "Epic",
             5 => "Legendary",
-            6 => "Mythic"
+            6 => "Mythic",
+            _ => "Basic"
         };
 
         public override string ToString() => _value switch
         {
-            0 => "basic",
             1 => "common",
             2 => "uncommon",
             3 => "rare",
             4 => "epic",
             5 => "legendary",
-            6 => "mythic"
+            6 => "mythic",
+            _ => "basic"
         };
     }
 }

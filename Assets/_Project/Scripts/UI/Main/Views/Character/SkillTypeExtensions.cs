@@ -18,7 +18,8 @@ namespace BitCraft.UI.Randy
             SkillType.Farming => CharacterStatType.FarmingPower,
             SkillType.Fishing => CharacterStatType.FishingPower,
             SkillType.Cooking => CharacterStatType.CookingPower,
-            SkillType.Foraging => CharacterStatType.ForagingPower
+            SkillType.Foraging => CharacterStatType.ForagingPower,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(type), type, "Skill has no profession power stat.")
         };
         public static CharacterStatType GetSpeedStat(this SkillType type) => type switch
         {
@@ -34,7 +35,8 @@ namespace BitCraft.UI.Randy
             SkillType.Farming => CharacterStatType.FarmingSpeed,
             SkillType.Fishing => CharacterStatType.FishingSpeed,
             SkillType.Cooking => CharacterStatType.CookingSpeed,
-            SkillType.Foraging => CharacterStatType.ForagingSpeed
+            SkillType.Foraging => CharacterStatType.ForagingSpeed,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(type), type, "Skill has no profession speed stat.")
         };
 
         public static CharacterStatType GetCritChanceStat(this SkillType type) => type switch

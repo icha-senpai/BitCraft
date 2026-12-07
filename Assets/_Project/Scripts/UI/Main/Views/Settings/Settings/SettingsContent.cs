@@ -61,7 +61,8 @@ namespace BitCraft.UI.Randy
                         label = "Map",
                         icon = SimplifiedIcons.Exploration,
                         content = MapScreen.Create(onOverlay: Props.onOverlay),
-                    }
+                    },
+                    _ => throw new System.ArgumentOutOfRangeException(nameof(tab), tab, "Missing settings tab.")
                 });
             }
 

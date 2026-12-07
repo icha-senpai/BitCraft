@@ -9,10 +9,10 @@ namespace BitCraft.UI.Randy
             attributes: Props.attributes,
             address: Props.radius.v switch
             {
-                1 => Props.outline ? "UI/shape-square-outline-5radius" : "UI/shape-square-5radius",
                 2 => Props.outline ? "UI/shape-square-outline-10radius" : "UI/shape-square-10radius",
                 3 => Props.outline ? "UI/shape-square-outline-20radius" : "UI/shape-square-20radius",
                 4 => Props.outline ? "UI/shape-square-outline-30radius" : "UI/shape-square-30radius",
+                _ => Props.outline ? "UI/shape-square-outline-5radius" : "UI/shape-square-5radius",
             },
             tintColor: Props.color,
             children: Props.children,

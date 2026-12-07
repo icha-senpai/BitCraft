@@ -30,7 +30,8 @@ namespace BitCraft.UI.Randy
                             index = i,
                             label = "Orders",
                             pip = Props.claimableCount > 0 ? Props.claimableCount : null
-                        }
+                        },
+                        _ => throw new System.ArgumentOutOfRangeException(nameof(tab), tab, "Missing marketplace tab title.")
                     });
                 }
 

@@ -36,6 +36,7 @@ namespace BitCraft.UI.Randy
             ModalType.Abilities => "Abilities",
             ModalType.QuestLog => "Quest Log",
             ModalType.News => "News",
+            _ => string.Empty
         };
 
         public static string GetIcon(this ModalType type) => type switch
@@ -85,7 +86,7 @@ namespace BitCraft.UI.Randy
             ModalType.Social => HotkeysActions.Hotkeys.Social,
             ModalType.Abilities => HotkeysActions.Hotkeys.Abilities,
             ModalType.QuestLog => HotkeysActions.Hotkeys.QuestLog,
-            ModalType.News => null,
+            _ => null,
         };
 
         public static bool CanOpen(this ModalType type) => type switch

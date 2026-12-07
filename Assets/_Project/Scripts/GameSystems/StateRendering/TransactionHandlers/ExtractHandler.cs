@@ -199,7 +199,7 @@ public class ExtractHandler : TransactionHandler<PlayerExtractRequest>
                         else
                         {
                             // Here we go again
-                            RequestManager.Shared.Extract(request.TargetEntityId, recipe, request.ClearFromClaim, request.Timestamp);
+                            RequestManager.Shared.Extract(request.TargetEntityId, recipe, request.ClearFromClaim, request);
                         }
                     }
                     else

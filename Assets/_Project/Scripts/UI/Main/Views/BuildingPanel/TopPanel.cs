@@ -38,7 +38,8 @@ namespace BitCraft.UI.Randy
                         Tabs.Paving => BuildingPavingTab.Create(filtering: State.filtering),
                         Tabs.PillarShaping => BuildingPillarShapingTab.Create(filtering: State.filtering),
                         Tabs.Claim => BuildingClaimTab.Create(),
-                        Tabs.Planting => BuildingPlantingTab.Create(filtering: State.filtering)
+                        Tabs.Planting => BuildingPlantingTab.Create(filtering: State.filtering),
+                        _ => Element.Null
                     };
 
                     tabsScreens.Add(BuildingAbstractTab.Create(index: i, content: screen));

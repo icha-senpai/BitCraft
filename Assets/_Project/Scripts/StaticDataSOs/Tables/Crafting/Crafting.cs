@@ -99,11 +99,16 @@ namespace BitCraft.StaticData
 
         protected override CraftingRecipeDesc ToSats()
         {
+            var xp = experiencePerProgress != null ? experiencePerProgress.ToSats(this) : new List<ExperienceStackF32>();
+            bool boosted = ProductionBalance.IsActiveStationCraft(isPassive, buildingRequired.BuildingId, actionName);
+            if (boosted)
+                ProductionBalance.BoostXp(xp, 1.5f);
+
             return new CraftingRecipeDesc
             {
                 Id = id,
                 Name = actionName,
-                TimeRequirement = timeRequired,
+                TimeRequirement = boosted ? timeRequired * 0.5f : timeRequired,
                 StaminaRequirement = staminaRequired.Points,
                 ToolDurabilityLost = toolDurabilityLost,
                 BuildingRequirement = buildingRequired.ToSats(),
@@ -114,7 +119,7 @@ namespace BitCraft.StaticData
                 DiscoveryTriggers = discoveryTriggers?.Select(s => s.id).ToList() ?? new List<int>(),
                 RequiredClaimTechId = requiredClaimTech != null ? requiredClaimTech.id : 0,
                 FullDiscoveryScore = fullDiscoveryScore,
-                ExperiencePerProgress = experiencePerProgress != null ? experiencePerProgress.ToSats(this) : new List<ExperienceStackF32>(),
+                ExperiencePerProgress = xp,
                 AllowUseHands = allowUseHands,
                 CraftedItemStacks = output?.Select(s => s.ToSats()).ToList() ?? new List<ItemStack>(),
                 IsPassive = isPassive,

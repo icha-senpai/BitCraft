@@ -66,7 +66,8 @@ namespace BitCraft.UI.Randy
                                 key: State.recipeRevision,
                                 entityType: Props.type,
                                 entityId: Props.id,
-                                entityNavigationAction: SappyProps.EntityNavigationAction)
+                                entityNavigationAction: SappyProps.EntityNavigationAction),
+                            _ => Element.Null
                         }
                     });
                 }

@@ -91,9 +91,6 @@ namespace BitCraft.UI.Randy
             {
                 public delegate int GetNodeId(int tier);
 
-                public DependencyType Type { get; }
-                public List<int> NodesIds { get; }
-
                 public TierBasedBranch(GetNodeId getter, string color = null) : base(DependencyType.Vertical, GetIds(getter), color) { }
 
                 private static List<int> GetIds(GetNodeId getter)

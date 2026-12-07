@@ -87,7 +87,7 @@ namespace BitCraft.UI.Randy.WorldSpace
             OnboardingFeatures.OnFeatureEnabled -= Sappy.OnboardingFeatures_OnEnabled;
         }
 
-        private async void Setup(PlayerState state)
+        private void Setup(PlayerState state)
         {
             if (state == null)
             {

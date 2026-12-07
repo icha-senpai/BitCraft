@@ -260,6 +260,7 @@ namespace BitCraft.Internationalization
             "vi" => "Vietnamese",
             "zh-Hans" => "Chinese (Simplified)",
             "zh-Hant" => "Chinese (Traditional)",
+            _ => Code
         };
         // TODO: These should be in the csv
         public string GetNativeName() => Code switch
@@ -292,6 +293,7 @@ namespace BitCraft.Internationalization
             "vi" => "Tiếng Việt",
             "zh-Hans" => "简体中文",
             "zh-Hant" => "繁體中文",
+            _ => Code
         };
 
         public override string ToString() => Code;

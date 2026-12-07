@@ -114,10 +114,10 @@ namespace BitCraft.UI.Randy
                 var style = State.textSize switch
                 {
                     UserPrefs.ChatTextSizeOption.Small => "chat-small",
-                    UserPrefs.ChatTextSizeOption.Default => "chat-default",
                     UserPrefs.ChatTextSizeOption.Large => "chat-large",
                     UserPrefs.ChatTextSizeOption.ExtraLarge => "chat-xlarge",
-                    UserPrefs.ChatTextSizeOption.ExtraExtraLarge => "chat-xxlarge"
+                    UserPrefs.ChatTextSizeOption.ExtraExtraLarge => "chat-xxlarge",
+                    _ => "chat-default"
                 };
 
                 var content = FadeDiv.Create(
@@ -139,7 +139,8 @@ namespace BitCraft.UI.Randy
                                         ChatChannel.LookingForGroup => "text-lfg-hud",
                                         ChatChannel.Trade => "text-trade-hud",
                                         ChatChannel.Global => Props.target.type == ChatTargetType.Player ? "text-whisper-hud" : GlobalState.GetChannelTextClass(State.channelSlotIndex, hud: true),
-                                        ChatChannel.System => "text-system-hud"
+                                        ChatChannel.System => "text-system-hud",
+                                        _ => "text-channel-hud"
                                     }
                                 }
                         },
@@ -215,7 +216,7 @@ namespace BitCraft.UI.Randy
 
             private void TargetChannel()
             {
-                VisualChannelOptions channel;
+                VisualChannelOptions? channel;
                 ChatTarget target;
                 if (Props.target.entityId > 0)
                 {
@@ -230,12 +231,16 @@ namespace BitCraft.UI.Randy
                         ChatChannel.Local => VisualChannelOptions.Local,
                         ChatChannel.Region => VisualChannelOptions.General,
                         ChatChannel.LookingForGroup => VisualChannelOptions.LookingForGroup,
-                        ChatChannel.Trade => VisualChannelOptions.Trade
+                        ChatChannel.Trade => VisualChannelOptions.Trade,
+                        _ => null
                     };
                     target = default;
                 }
 
-                OnChannel(channel, target);
+                if (channel.HasValue)
+                {
+                    OnChannel(channel.Value, target);
+                }
             }
 
             [SapTarget]

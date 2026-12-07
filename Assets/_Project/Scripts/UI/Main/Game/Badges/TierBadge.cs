@@ -30,7 +30,8 @@ namespace BitCraft.UI.Randy
                         7 => "UI/badge-tier-number-7",
                         8 => "UI/badge-tier-number-8",
                         9 => "UI/badge-tier-number-9",
-                        10 => "UI/badge-tier-number-10"
+                        10 => "UI/badge-tier-number-10",
+                        _ => null
                     },
                     className: new ClassName
                     {

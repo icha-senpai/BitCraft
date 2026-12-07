@@ -17,7 +17,8 @@ namespace BitCraft.UI.Randy.WorldSpace
                     {
                         MapTrackerState.Normal => normalColor,
                         MapTrackerState.Hovered => hoveredColor,
-                        MapTrackerState.Pressed => pressedColor
+                        MapTrackerState.Pressed => pressedColor,
+                        _ => normalColor
                     },
                     size: Props.mini ? 1 : 3,
                     symbol: Props.icon,

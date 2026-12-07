@@ -55,7 +55,8 @@ namespace BitCraft.UI.Randy
                             index = i,
                             label = "Trade",
                             metadata = "/t"
-                        }
+                        },
+                        _ => throw new System.ArgumentOutOfRangeException(nameof(channel), channel, "Missing built-in chat option.")
                     });
                 }
 

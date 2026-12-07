@@ -1,6 +1,7 @@
 using BitCraft.Spacetime;
 using Motion;
 using RishUI;
+using UnityEngine;
 
 namespace BitCraft.UI.Randy.WorldSpace
 {
@@ -10,6 +11,7 @@ namespace BitCraft.UI.Randy.WorldSpace
         {
             private TweenAnimationId<float> Timer { get; set; }
             private float _timeLeft;
+            private bool _isBaitfish;
 
             void IMountingListener.ElementDidMount() { }
 
@@ -45,6 +47,7 @@ namespace BitCraft.UI.Randy.WorldSpace
             {
                 SpacetimeService.conn.Db.ResourceGrowthTimer.OnInsert -= ResourceGrowthTimer_OnInsert;
                 SetResourceName(state.Resource.Name);
+                _isBaitfish = state.Resource.Tag == "Baitfish";
 
                 var timer = SpacetimeService.conn.Db.ResourceGrowthTimer.EntityId.Find(state.EntityId);
                 if (timer != null)
@@ -85,7 +88,8 @@ namespace BitCraft.UI.Randy.WorldSpace
             private void Setter(float timeLeft)
             {
                 _timeLeft = timeLeft;
-                SetTimeLeft(timeLeft > 0f ? TimeFormat.Short(timeLeft) : default);
+                SetTimeLeft(timeLeft <= 0f ? default :
+                    _isBaitfish ? TimeFormat.Numeric(Mathf.Ceil(timeLeft)) : TimeFormat.Short(timeLeft));
             }
         }
 

@@ -1,9 +1,12 @@
 using BitCraft.Spacetime;
 using BitCraft.UI.Randy;
 using System.Linq;
+using Unity.Profiling;
 
 internal class CraftHandlerHelper
 {
+    private static readonly ProfilerMarker CraftStepResultMarker = new("BitCraft.Craft.StepResult");
+
     public static System.Action<bool> OnLocalPlayerCraftStateChange;
 
     public static ProgressiveActionState GetProgressiveAction(Player player)
@@ -70,6 +73,8 @@ internal class CraftHandlerHelper
 
     public static void CraftEndReact(ulong actorId, ulong progressiveActionEntityId, ulong requestTimestamp)
     {
+        using var sample = CraftStepResultMarker.Auto();
+
         //Reducer events keep arriving while the main scene is not up, e.g. during login
         if (MainSceneController.Shared == null)
         {
@@ -178,6 +183,8 @@ public class CraftInitiateStartHandler : TransactionHandler<PlayerCraftInitiateR
 
 public class CraftContinueStartHandler : TransactionHandler<PlayerCraftContinueRequest>
 {
+    private static readonly ProfilerMarker CraftStepStartMarker = new("BitCraft.Craft.StepStart");
+
     public override void Subscribe()
     {
         SpacetimeService.conn.Reducers.OnCraftContinueStart += Handle;
@@ -202,6 +209,8 @@ public class CraftContinueStartHandler : TransactionHandler<PlayerCraftContinueR
 
     private static void ReactToStart(ulong actorId, PlayerCraftContinueRequest request, bool isReducerCaller)
     {
+        using var sample = CraftStepStartMarker.Auto();
+
         // Early exit - action has already been cancelled at this point
         if (isReducerCaller && actorId == Player.LocalEntityId && !RequestManager.Shared.IsQueued(PlayerActionType.Craft))
         {

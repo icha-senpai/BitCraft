@@ -23,6 +23,7 @@ namespace BitCraft.UI.Randy
             AbilityTypeEnum.DeployableToggle => new AbilityType.DeployableToggle(targetId),
             AbilityTypeEnum.EquipPreset => new AbilityType.EquipPreset(targetId),
             AbilityTypeEnum.Emote => new AbilityType.Emote(targetId),
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unsupported ability type.")
         };
 
         public Global.AbilityType ToGlobalAbilityType() => type switch

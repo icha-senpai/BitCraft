@@ -71,7 +71,8 @@ namespace BitCraft.UI.Randy
                                 buildingEntityId: Props.buildingEntityId,
                                 claimEntityId: State.claimEntityId,
                                 closedOrders: State.closedOrders,
-                                onInspection: SetInspection)
+                                onInspection: SetInspection),
+                            _ => Element.Null
                         }));
                 }
 

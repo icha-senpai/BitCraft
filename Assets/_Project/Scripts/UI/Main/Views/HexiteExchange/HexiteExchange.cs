@@ -56,6 +56,7 @@ namespace BitCraft.UI.Randy
                         Tab.PremiumItems => PremiumItems.Create(shards: State.shards, selectionAction: Sappy.SetSelected),
                         Tab.Services => Services.Create(shards: State.shards, selectionAction: Sappy.SetSelected),
                         Tab.HexiteShards => HexiteShards.Create(shards: State.shards),
+                        _ => Element.Null
                     }
                 });
             }
@@ -81,12 +82,14 @@ namespace BitCraft.UI.Randy
             Tab.PremiumItems => SimplifiedIcons.PremiumItem,
             Tab.Services => SimplifiedIcons.Tool,
             Tab.HexiteShards => SimplifiedIcons.HexiteShardStore,
+            _ => string.Empty
         };
         private static string GetTitle(Tab tab) => tab switch
         {
             Tab.PremiumItems => "Premium Items",
             Tab.Services => "Services",
             Tab.HexiteShards => "Hexite Shards",
+            _ => string.Empty
         };
 
         private void PlayerShardState_OnUpdate(EventContext context, PlayerShardState oldRow, PlayerShardState newRow)

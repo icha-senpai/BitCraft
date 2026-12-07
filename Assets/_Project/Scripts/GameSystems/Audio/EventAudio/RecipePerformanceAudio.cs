@@ -12,6 +12,8 @@ namespace BitCraft.Audio
         {
             public RecipePerformance CurrentPerformance;
             public AudioInstance LoopingAudioInstance;
+            public int AnimationStateHash;
+            public Transform AnimationTransform;
         }
 
         private readonly Dictionary<ulong, PerformanceAudioData> _playerPerformances = new();
@@ -31,38 +33,33 @@ namespace BitCraft.Audio
 
         private void OnAnimationStateChanged(ulong entityId, int newStateNameHash, Transform playerTransform)
         {
-            var isInAPerformance = _playerPerformances.TryGetValue(entityId, out var data) &&
-                                   data.CurrentPerformance != null;
-            if (!isInAPerformance)
+            if (!_playerPerformances.TryGetValue(entityId, out var data))
             {
                 return;
             }
 
-            var hasLoopAudio = data.CurrentPerformance.audioMap != null &&
-                               !data.CurrentPerformance.audioMap.loopingAudio.IsNull;
-            if (!hasLoopAudio)
+            data.AnimationStateHash = newStateNameHash;
+            data.AnimationTransform = playerTransform;
+            StartLoopingAudioIfReady(entityId, data);
+        }
+
+        private void StartLoopingAudioIfReady(ulong entityId, PerformanceAudioData data)
+        {
+            var audioMap = data.CurrentPerformance?.audioMap;
+            if (data.AnimationTransform == null || audioMap == null || audioMap.loopingAudio.IsNull)
             {
                 return;
             }
 
-            var correctLoopAnim = data.CurrentPerformance.animationSet != null &&
-                                  !string.IsNullOrEmpty(data.CurrentPerformance.animationSet.LoopAnimation) &&
-                                  Animator.StringToHash(data.CurrentPerformance.animationSet.LoopAnimation) == newStateNameHash;
-            if (!correctLoopAnim)
+            var loopAnimation = data.CurrentPerformance.animationSet?.LoopAnimation;
+            if (string.IsNullOrEmpty(loopAnimation) || Animator.StringToHash(loopAnimation) != data.AnimationStateHash ||
+                data.LoopingAudioInstance != null)
             {
                 return;
             }
 
-            var isPlayingCorrectLoopAudio = data.LoopingAudioInstance != null &&
-                                            data.LoopingAudioInstance.IsSameAudio(data.CurrentPerformance.audioMap.loopingAudio);
-            if (isPlayingCorrectLoopAudio)
-            {
-                return;
-            }
-
-            StopLoopingAudio(data);
-            data.LoopingAudioInstance = Audio.CreateInstance(data.CurrentPerformance.audioMap.loopingAudio);
-            data.LoopingAudioInstance.Follow(playerTransform);
+            data.LoopingAudioInstance = Audio.CreateInstance(audioMap.loopingAudio);
+            data.LoopingAudioInstance.Follow(data.AnimationTransform);
             data.LoopingAudioInstance.SetVolume(GetVolumeFrac(entityId));
             data.LoopingAudioInstance.Play();
         }
@@ -85,7 +82,11 @@ namespace BitCraft.Audio
                 return;
             }
 
-            if (newValue.ActionType == oldValue.ActionType && newValue.LastActionResult == PlayerActionResult.Success)
+            // Cancelling retains the action type, so Cancel -> Success must restore the performance.
+            if (oldValue.LastActionResult == PlayerActionResult.Success &&
+                newValue.LastActionResult == PlayerActionResult.Success &&
+                oldValue.ActionType == newValue.ActionType && oldValue.RecipeId == newValue.RecipeId &&
+                oldValue.Target == newValue.Target)
             {
                 return;
             }
@@ -96,8 +97,10 @@ namespace BitCraft.Audio
                 _playerPerformances.Add(newValue.EntityId, data);
             }
 
-            data.CurrentPerformance = GetPerformanceForActionState(newValue);
             StopLoopingAudio(data);
+            data.CurrentPerformance = GetPerformanceForActionState(newValue);
+            // A quick resume can leave the animator in the same loop state.
+            StartLoopingAudioIfReady(newValue.EntityId, data);
         }
 
         private RecipePerformance GetPerformanceForActionState(PlayerActionState playerActionState)

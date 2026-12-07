@@ -20,7 +20,8 @@ namespace BitCraft.UI.Randy
                     EntityType.Resource => ResourceInfo.Create(id: Props.entityId, hideOpenInCompendium: true, filterCompendiumRecipes: true, selectable: true, action: Sappy.OnItemClicked),
                     EntityType.Building => BuildingInfo.Create(id: Props.entityId, hideOpenInCompendium: true, filterCompendiumRecipes: true, selectable: true, action: Sappy.OnItemClicked),
                     EntityType.Collectible => CollectibleInfo.Create(id: Props.entityId, hideOpenInCompendium: true),
-                    EntityType.Placeable => P.Create(text: SpacetimeService.conn.Db.PlaceableDesc.Id.Find(Props.entityId)?.Description)
+                    EntityType.Placeable => P.Create(text: SpacetimeService.conn.Db.PlaceableDesc.Id.Find(Props.entityId)?.Description),
+                    _ => Element.Null
                 });
 
             [SapTarget]

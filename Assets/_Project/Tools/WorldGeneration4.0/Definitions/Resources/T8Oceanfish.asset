@@ -21,7 +21,7 @@ MonoBehaviour:
     _maxElevationDelta: 100
     _clumpResourcesSpawnOnUnevenTerrain: 0
   _biomes:
-  - _biome: {fileID: 11400000, guid: 61165e27b3579bf4b992dcc356ab9a9f, type: 2}
+  - _biome: {fileID: 11400000, guid: de80183f4123a8a469e8f69047289479, type: 2}
     _chance: 0.0018
     _noiseThreshold: {x: 0.55, y: 1}
     _noise:

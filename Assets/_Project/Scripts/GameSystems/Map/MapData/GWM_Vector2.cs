@@ -21,6 +21,10 @@ namespace BitCraft
             return x.Equals(other.x) && y.Equals(other.y);
         }
 
+        // Keep hash-key equality exact; the == operator is intentionally approximate.
+        public override bool Equals(object obj) => obj is GWM_Vector2 other && Equals(other);
+        public override int GetHashCode() => HashCode.Combine(x, y);
+
         //
         // Summary:
         //     Returns the distance between a and b.

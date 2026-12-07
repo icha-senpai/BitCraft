@@ -286,11 +286,19 @@ namespace BitCraft
 
         public bool Equals(HexCoordinates other)
         {
-            return X == other.X && Z == other.Z;
+            return this == other;
         }
+
+        public override bool Equals(object obj) => obj is HexCoordinates other && Equals(other);
 
         public int CompareTo(HexCoordinates other)
         {
+            var dimensionComparison = Dimension.CompareTo(other.Dimension);
+            if (dimensionComparison != 0)
+            {
+                return dimensionComparison;
+            }
+
             var xdiff = X - other.X;
             if (xdiff != 0)
             {

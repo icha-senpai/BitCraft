@@ -138,7 +138,7 @@ public abstract partial class AbilityBase
             {
                 Execute();
             }
-            else
+            else if (!string.IsNullOrEmpty(errorMessage))
             {
                 UIState.ShowBannerNotification(errorMessage, NotificationSeverity.ActionDenied);
             }

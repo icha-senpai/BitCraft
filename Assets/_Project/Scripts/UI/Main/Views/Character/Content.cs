@@ -21,6 +21,7 @@ namespace BitCraft.UI.Randy
                             Tabs.Equipment => CharacterEquipmentTab.Create(entityId: Props.entityId),
                             Tabs.PrimaryProfessions => CharacterPrimaryProfessionsTab.Create(entityId: Props.entityId),
                             Tabs.SecondaryProfessions => CharacterSecondaryProfessionsTab.Create(entityId: Props.entityId),
+                            _ => Element.Null
                         }
                     });
                 }
@@ -79,7 +80,8 @@ namespace BitCraft.UI.Randy
         {
             Tabs.Equipment => "Equipment",
             Tabs.PrimaryProfessions => "Professions",
-            Tabs.SecondaryProfessions => "Skills"
+            Tabs.SecondaryProfessions => "Skills",
+            _ => string.Empty
         };
     }
 }

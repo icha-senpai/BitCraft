@@ -159,7 +159,8 @@ namespace BitCraft.UI.Randy
                             Tabs.Recruit => ClaimRecruitmentTab.Create(
                                 claimEntityId: Props.claimEntityId,
                                 localPlayerPermissions: State.localPlayerPermissions,
-                                onOverlay: SappyProps.OnOverlay)
+                                onOverlay: SappyProps.OnOverlay),
+                            _ => Element.Null
                         }
                     });
                 }

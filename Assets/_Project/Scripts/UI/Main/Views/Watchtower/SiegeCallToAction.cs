@@ -42,7 +42,7 @@ namespace BitCraft.UI.Randy
                                         SiegeSide.Attacker => "Attacking"
                                     }),
                                     FlexibleRTL.Create(className: "flex-grow-1"),
-                                    Props.state != State.Clashing
+                                    Props.state is State.AboutToWin or State.AboutToLose
                                         ? Square.Create(
                                             className: new ClassName
                                             {
@@ -58,12 +58,14 @@ namespace BitCraft.UI.Randy
                                                     label: Props.state switch
                                                     {
                                                         State.AboutToWin => "Your empire will win in the next battle! Keep it up!",
-                                                        State.AboutToLose => "Your empire will lose in the next battle! Immediately add more energy!"
+                                                        State.AboutToLose => "Your empire will lose in the next battle! Immediately add more energy!",
+                                                        _ => string.Empty
                                                     })
                                                 : P.Create(text: Props.state switch
                                                 {
                                                     State.AboutToWin => $"{I18N.DontLocalize(Props.empireName)} will win in the next battle! Donate energy to ensure conquest.",
-                                                    State.AboutToLose => $"{I18N.DontLocalize(Props.empireName)} will lose in the next battle! Donate energy to continue conquest."
+                                                    State.AboutToLose => $"{I18N.DontLocalize(Props.empireName)} will lose in the next battle! Donate energy to continue conquest.",
+                                                    _ => string.Empty
                                                 }))
                                         : Element.Null,
                                     P.Create(

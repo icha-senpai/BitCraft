@@ -41,8 +41,8 @@ MonoBehaviour:
   floatingPlatformRegionEdgeMarginChunks: 2
   deconstructDefaultTime: 5
   respawnSeconds: 15
-  daytime: 5700
-  nighttime: 1200
+  daytime: 21300
+  nighttime: 300
   resourcesRegenLoops: 10
   selectedTravelerOrderCount: 10
   resourcesRegenTickMillis: 60000

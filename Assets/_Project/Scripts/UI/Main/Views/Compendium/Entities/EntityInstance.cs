@@ -22,7 +22,8 @@ namespace BitCraft.UI.Randy
                     quantity: Props.quantity,
                     selectable: Props.selectable,
                     hideOpenInCompendiumInTooltip: true,
-                    action: Sappy.OnClicked)
+                    action: Sappy.OnClicked),
+                _ => Element.Null
             };
 
             [SapTarget]

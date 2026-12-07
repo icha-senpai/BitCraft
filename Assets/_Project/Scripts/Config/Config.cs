@@ -123,25 +123,25 @@ namespace BitCraft
             }
         }
 
-        public static string MapFilesPrefix => ActiveServer.MapFilesPrefix;
+        public new static string MapFilesPrefix => ActiveServer.MapFilesPrefix;
 
         // This is used by the addressable system and is accessed by string name.
         // The fact that there are no references to this field doesn't mean it's not used.
-        public static string AddressableLoadUrl => ActiveServer.AddressableLoadUrl;
+        public new static string AddressableLoadUrl => ActiveServer.AddressableLoadUrl;
 
-        public static string ApiServerUrl => ActiveServer.ApiServerUrl;
+        public new static string ApiServerUrl => ActiveServer.ApiServerUrl;
 
-        public static string BugReportUrl => ActiveServer.BugReportUrl;
+        public new static string BugReportUrl => ActiveServer.BugReportUrl;
 
-        public static string TitleScreenAnnouncementsUrl => ActiveServer.TitleScreenAnnouncementsUrl;
+        public new static string TitleScreenAnnouncementsUrl => ActiveServer.TitleScreenAnnouncementsUrl;
 
 #if !BITCRAFT_PRODUCTION
-        public static bool EnableInGameCheats => ActiveServer.EnableInGameCheats;
+        public new static bool EnableInGameCheats => ActiveServer.EnableInGameCheats;
 #endif
 
         public static bool FloatingOriginEnabledEnabled => ActiveServer.FloatingOriginEnabled;
 
-        public static string WorldMapFilesURL => ActiveServer.WorldMapFilesURL;
+        public new static string WorldMapFilesURL => ActiveServer.WorldMapFilesURL;
 
         public static bool UseLocalWorldMapFiles => string.IsNullOrEmpty(WorldMapFilesURL);
 

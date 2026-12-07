@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using BitCraft.Spacetime;
 using RishUI;
 using Roots;
@@ -288,7 +287,7 @@ namespace BitCraft.UI.Randy
             AddEmpireDonationNotification(insertedValue);
         }
 
-        private async void AddEmpireDonationNotification(Global.EmpireNotificationState notificationState)
+        private void AddEmpireDonationNotification(Global.EmpireNotificationState notificationState)
         {
             var username = EmpireNotificationUtilities.GetEmpireNotificationUserName(notificationState);
             var props = new EmpireDonationsGiftsLootProps

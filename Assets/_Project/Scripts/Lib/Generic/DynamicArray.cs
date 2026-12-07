@@ -229,7 +229,9 @@ namespace BitCraft
                 }
 
                 var end = Math.Min((block + 1) * ChangeTrackingBlockSize, Capacity);
-                ranges[rangeCount++] = (start, end - start);
+                // The bundled Rish analyzer assumes ref-returning indexers have a setter.
+                ref var range = ref ranges[rangeCount++];
+                range = (start, end - start);
             }
 
             return true;

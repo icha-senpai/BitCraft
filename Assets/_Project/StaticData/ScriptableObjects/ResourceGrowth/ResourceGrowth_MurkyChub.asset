@@ -15,7 +15,7 @@ MonoBehaviour:
   id: 801862898
   resource: {fileID: 11400000, guid: a80dbc87587381e4994112f5e32df089, type: 2}
   grownResource: {fileID: 11400000, guid: a80dbc87587381e4994112f5e32df089, type: 2}
-  timeMin: 60
-  timeMax: 90
+  timeMin: 120
+  timeMax: 120
   grownResourceChance: 1
   grownResourceRadius: {x: 2, y: 4}

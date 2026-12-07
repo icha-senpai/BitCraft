@@ -20,7 +20,8 @@ public class PseudoPlaceable : IPseudoEntity
     public ResourceState ResourceState => null;
     public ulong EntityId => PlaceableEntityId;
     public ulong MovedEntityId => 0;
-    public int FootprintCount => 1;
+    public int FootprintCount => IsPlantingBrush ? 7 : 1;
+    public bool IsPlantingBrush => UsesPlantingBrush(Recipe);
     public bool SnapToLargeTile => false;
     public int RotationSteps => 1;
     public bool UseWaterLevel => PlaceableDesc?.SpawnsInWater ?? false;
@@ -64,10 +65,72 @@ public class PseudoPlaceable : IPseudoEntity
     {
     }
 
-    public List<(SmallHexTile, FootprintType)> GetFootprint(SmallHexTile center) =>
-        new(1) { (center, FootprintType.Hitbox) };
+    public static bool UsesPlantingBrush(PlaceablePlacementDesc recipe) =>
+        recipe.LevelRequirements.Any(requirement => requirement.SkillId == (int)SkillType.Farming);
+
+    public static bool IsPlantingTileOccupied(SmallHexTile tile) =>
+        LocationState.EntityIdsOnTile(tile).Any(entityId => PlaceableState.Get(entityId) != null);
+
+    public List<(SmallHexTile, FootprintType)> GetFootprint(SmallHexTile center)
+    {
+        var footprint = new List<(SmallHexTile, FootprintType)>(FootprintCount) { (center, FootprintType.Hitbox) };
+        if (IsPlantingBrush)
+        {
+            foreach (var neighbor in center.ImmediateNeighbors)
+            {
+                footprint.Add((neighbor, FootprintType.Hitbox));
+            }
+        }
+
+        return footprint;
+    }
 
     public string IsValidPlacement(SmallHexTile buildPosition, List<(SmallHexTile, FootprintType)> footprint, out bool destroyResourcesWarning)
+    {
+        if (IsPlantingBrush)
+        {
+            destroyResourcesWarning = false;
+            GetPlantingTargets(footprint, out var error);
+            return error;
+        }
+
+        return ValidatePlacement(buildPosition, footprint, out destroyResourcesWarning);
+    }
+
+    public List<SmallHexTile> GetPlantingTargets(List<(SmallHexTile, FootprintType)> footprint, out string placementError)
+    {
+        var targets = new List<SmallHexTile>(footprint.Count);
+        placementError = null;
+        foreach (var (tile, _) in footprint)
+        {
+            if (IsPlantingTileOccupied(tile))
+            {
+                continue;
+            }
+
+            var error = ValidatePlantingTile(tile);
+            if (error == null)
+            {
+                targets.Add(tile);
+            }
+            else
+            {
+                placementError ??= error;
+            }
+        }
+
+        if (targets.Count > 0)
+        {
+            placementError = null;
+        }
+
+        return targets;
+    }
+
+    public string ValidatePlantingTile(SmallHexTile tile) =>
+        ValidatePlacement(tile, new List<(SmallHexTile, FootprintType)>(1) { (tile, FootprintType.Hitbox) }, out _);
+
+    private string ValidatePlacement(SmallHexTile buildPosition, List<(SmallHexTile, FootprintType)> footprint, out bool destroyResourcesWarning)
     {
         destroyResourcesWarning = false;
 

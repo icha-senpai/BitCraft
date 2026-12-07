@@ -90,7 +90,8 @@ namespace BitCraft
         {
             0 => ChatTab0,
             1 => ChatTab1,
-            2 => ChatTab2
+            2 => ChatTab2,
+            _ => null
         };
 
         #endregion
