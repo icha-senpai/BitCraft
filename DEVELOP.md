@@ -89,6 +89,13 @@ windows (`cmd` on Windows, Terminal on macOS).
 Running the game on your own machine for development is allowed under the
 [BitCraft Community License](./BITCRAFT-COMMUNITY-LICENSE.md). Hosting a server for anyone else is not.
 
+For the existing Windows Dev1x1 setup in `ServerData/spacetime-3100`, double-click
+[`BitCraft Server.bat`](./BitCraft%20Server.bat) and choose Start or Stop. It uses the already
+built services and existing world, including the mob monitor and both local map generators.
+It will not initialize a world or stop another SpaceTimeDB instance. Wait for `Dev1x1 is ready`
+before selecting **Local** in Unity. The same file accepts `Start` or `Stop` as an argument;
+logs are in `ServerData/launcher-3100`.
+
 1. **Clone** the repository and **start a local SpacetimeDB server** in a terminal:
 
    ```sh
