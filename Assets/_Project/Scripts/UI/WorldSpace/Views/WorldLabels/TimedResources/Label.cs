@@ -37,7 +37,7 @@ namespace BitCraft.UI.Randy.WorldSpace
                     show: true,
                     content: new WorldLabelContent
                     {
-                        title = State.timeLeft.IsEmpty ? State.resourceName : $"{State.resourceName}: {State.timeLeft}"
+                        title = State.timeLeft.IsEmpty ? State.resourceName : $"{{0}}: {{1}}|~{State.resourceName}|~{State.timeLeft}"
                     },
                     yOffset: 4,
                     color: WorldLabel.Color.Paper)

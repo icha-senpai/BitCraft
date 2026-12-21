@@ -84,6 +84,16 @@ Third-party code that *is* redistributable (MIT and similar) is included; see
 Windows is the platform we use day to day; macOS works too. The editor tools open services in terminal
 windows (`cmd` on Windows, Terminal on macOS).
 
+On this fork's 1.1 branch, regular crop placement keeps the fork's planting brush, which queues
+ordinary placements. The separate **Mass Place** action uses the 1.1 server reducer and still
+requires its normal unlock. The URP renderers include both upstream snow cover and the fork's
+fallback hover outline.
+
+A local FMOD installation uses `BITCRAFT_FMOD` in the Standalone scripting defines. For a checkout
+without FMOD, remove only that define to use the silent fallback. On Windows, the Rust global module
+also needs its checked-in symlinks to resolve; a Git checkout that turns them into text files cannot
+build that module directly.
+
 ## Run the game locally (no third-party assets)
 
 Running the game on your own machine for development is allowed under the
@@ -171,7 +181,7 @@ If you own some or all of the packages above, you can put them back for the full
    python3 OpenSource/restore_vendor_references.py
    ```
 
-   This applies `OpenSource/RestoreVendorReferences.patch` in reverse: materials go back to the vendor
+   This applies `OpenSource/RestoreVendorReferences.patch`: materials go back to the vendor
    shaders and textures, the URP renderer features come back, the vendor scripting defines are set
    again (`BITCRAFT_FMOD`, `BITCRAFT_FINALIK`, `BITCRAFT_DISCORD`, `BITCRAFT_HEIGHTFOG`,
    `BITCRAFT_LINEWORK`, `BITCRAFT_MESHCOMBINER`, plus the ones Odin and GPU Instancer manage), and the

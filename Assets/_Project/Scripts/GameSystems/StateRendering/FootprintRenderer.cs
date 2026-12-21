@@ -252,12 +252,14 @@ namespace BitCraft
                     ? PlaceProjectSiteController.CurrentPseudoEntity
                     : null;
                 var planting = pseudoEntity is PseudoPlaceable { IsPlantingBrush: true } brush ? brush : null;
+                var massPlace = pseudoEntity is PseudoPlaceable { MassPlace: true } mass ? mass : null;
+                var massPreview = massPlace?.GetMassPlacementPreview(center);
                 var footprint = pseudoEntity != null ? pseudoEntity.GetFootprint(center) :
                     new List<(SmallHexTile, FootprintType)>(1) { (center, FootprintType.Hitbox) };
 
                 var buildingElevation = 0;
                 var flatSurface = true;
-                for (var i = 0; planting == null && i != footprint.Count; ++i)
+                for (var i = 0; planting == null && massPlace == null && i != footprint.Count; ++i)
                 {
                     var (coord, type) = footprint[i];
                     if (type != FootprintType.Perimeter)
@@ -296,9 +298,11 @@ namespace BitCraft
                     var isBlocked = isCompletelyBlocked;
                     if (pseudoEntity != null)
                     {
-                        isBlocked |= (planting != null
-                            ? planting.ValidatePlantingTile(coord)
-                            : pseudoEntity.IsValidTilePlacement(coord, type)) != null;
+                        isBlocked |= massPreview != null
+                            ? massPreview[i].Error != null
+                            : (planting != null
+                                ? planting.ValidatePlantingTile(coord)
+                                : pseudoEntity.IsValidTilePlacement(coord, type)) != null;
                     }
 
                     var footprintType = FootprintVisualType.Building;
@@ -470,7 +474,7 @@ namespace BitCraft
             return null;
         }
 
-        public static string CanPlaceFootprintTile(SmallHexTile coord, FootprintType footprintType, ulong movedBuildingEntityId, bool allowPartiallySubmerged, bool allowSubmerged, bool bypassClaims)
+        public static string CanPlaceFootprintTile(SmallHexTile coord, FootprintType footprintType, ulong movedBuildingEntityId, bool allowPartiallySubmerged, bool allowSubmerged, bool bypassClaims, bool requiresBuildingSupport = true)
         {
 #if !BITCRAFT_PRODUCTION
             if (CheatModes.PlaceBuilding)
@@ -503,7 +507,7 @@ namespace BitCraft
                 }
             }
 
-            if (footprintType != FootprintType.Perimeter && footprintType != FootprintType.Platform &&
+            if (requiresBuildingSupport && footprintType != FootprintType.Perimeter && footprintType != FootprintType.Platform &&
                 FloatingPlatformDesc.GetPlatformsAt(coord).Any(platform =>
                     FloatingPlatformDesc.TryGet(platform.BuildingDescriptionId, out var platformDesc) && !platformDesc.SupportsBuildings))
             {
