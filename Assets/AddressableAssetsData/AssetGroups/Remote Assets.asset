@@ -18502,6 +18502,111 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: edbab92166ca5d059dadc1b63f824a3b
+    m_Address: ScriptableObjects/Resources/GiantBountifulBerryBushT4
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c7b0bcc79c856d19b89f76dc8f3da77
+    m_Address: ScriptableObjects/Resources/CitricGiantBerryBushT4
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1ec31bb582975d4fb6e7d7438c9a64d7
+    m_Address: ScriptableObjects/Resources/WitheringGiantBerryBushT4
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d070829154cd55dfbce2af9adf85601d
+    m_Address: ScriptableObjects/Resources/GiantBountifulBerryBushT5
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a8da7bdccf585de28bff3afd59e306e9
+    m_Address: ScriptableObjects/Resources/CitricGiantBerryBushT5
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 15c9fe0390ec540580658973939f3201
+    m_Address: ScriptableObjects/Resources/WitheringGiantBerryBushT5
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ed1238bc688f578b8fec7f88531f594c
+    m_Address: ScriptableObjects/Resources/GiantBountifulBerryBushT6
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce98c1cddb4253d9a55e65d1c919dd50
+    m_Address: ScriptableObjects/Resources/CitricGiantBerryBushT6
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ab17a822aa7450e796783b1b59cad7cb
+    m_Address: ScriptableObjects/Resources/WitheringGiantBerryBushT6
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 473d2de2b73d5061b2042ce3e57247de
+    m_Address: ScriptableObjects/Resources/GiantBountifulBerryBushT7
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0b3e2da7f7545feeab722023525a643f
+    m_Address: ScriptableObjects/Resources/CitricGiantBerryBushT7
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eeff367e31e5568dac746238f5cdb76e
+    m_Address: ScriptableObjects/Resources/WitheringGiantBerryBushT7
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a0d194d407b756d682fad3eb06b88a0a
+    m_Address: ScriptableObjects/Resources/GiantBountifulBerryBushT8
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b71b9955faee597389cd75493f9fc5a6
+    m_Address: ScriptableObjects/Resources/CitricGiantBerryBushT8
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c9ccd575334453cbab1b2bfdec3c657a
+    m_Address: ScriptableObjects/Resources/WitheringGiantBerryBushT8
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1f3d6539b6915e96952145386a9c52df
+    m_Address: ScriptableObjects/Resources/GiantBountifulBerryBushT9
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e28a75ecd43d5db088d1e1d422ebe6ae
+    m_Address: ScriptableObjects/Resources/CitricGiantBerryBushT9
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e15feef1e2985889839f87d90c1874c1
+    m_Address: ScriptableObjects/Resources/WitheringGiantBerryBushT9
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dd00fa0ec7dd5526af786ae5dfb77fe1
+    m_Address: ScriptableObjects/Resources/GiantBountifulBerryBushT10
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8c8785f26cbb56a794177f0d0001ba2e
+    m_Address: ScriptableObjects/Resources/CitricGiantBerryBushT10
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2048cfcd99355eafb965faf142b7cfaf
+    m_Address: ScriptableObjects/Resources/WitheringGiantBerryBushT10
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5684d3a1a7d22f14fa9db0e40a1901db
     m_Address: Sprites/GeneratedIcons/Items/Tools/Roundknife/Epic/RathiumRoundknife_Epic
     m_ReadOnly: 0
