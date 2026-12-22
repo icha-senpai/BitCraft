@@ -15,4 +15,4 @@ MonoBehaviour:
   Size: 1
   MobMonitorsPerRegionSqrt: 1
   RegionMaps:
-  - {fileID: 11400000, guid: e18e81d93eb92db46b6697f9e1870de3, type: 2}
+  - {fileID: 11400000, guid: 69758a1384ade3e4c87276835d30b464, type: 2}

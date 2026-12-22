@@ -15,7 +15,9 @@ MonoBehaviour:
   id: 1170458660
   QuestChainNameInternal: EquousIIIUnlockQuest
   QuestChainName: Hibernation
-  description: Help Alesi prepare blankets and supplies for the ancient devices that keep her small animals warm. In Starfell, caring for them through the cold is a year-round responsibility.
+  description: Help Alesi prepare blankets and supplies for the ancient devices that
+    keep her small animals warm. In Starfell, caring for them through the cold is
+    a year-round responsibility.
   shortDescription: Help Alesi keep her small animals warm and improve your Equous.
   questGroup:
     obj: {fileID: 11400000, guid: 7a98f5606451ac64fa640d4f815d5678, type: 2}
