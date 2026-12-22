@@ -17,7 +17,6 @@ use crate::messages::generic::{AdminBroadcast, ResourceCount};
 use crate::messages::generic::{Config, Globals};
 use crate::messages::world_gen::WorldGenWorldDefinition;
 use bitcraft_macro::shared_table_reducer;
-use game::dimensions;
 use game::handlers::authentication::is_authenticated;
 use game::handlers::player::sign_out::sign_out;
 use game::reducer_helpers::building_helpers::{
@@ -28,11 +27,10 @@ use game::world_gen::resources_log::{resources_log, ResourcesLog};
 use game::world_gen::world_definition::WorldDefinition;
 use game::world_gen::world_generation::world_graph::WorldGraph;
 use game::world_gen::world_generator::{self, GeneratedWorld};
-use game::world_gen::{dev_island, flat_world};
+use game::world_gen::{dev_island, flat_world, world_upload};
 use messages::authentication::{blocked_identity, identity_role};
 use messages::generic::{
-    admin_broadcast, config, globals, region_control_info, resource_count, world_region_name_state, world_region_state, RegionControlInfo,
-    WorldRegionNameState, WorldRegionState,
+    admin_broadcast, config, globals, resource_count, world_region_name_state, world_region_state, WorldRegionNameState, WorldRegionState,
 };
 use messages::world_gen::{WorldGenGeneratedBuilding, WorldGenGeneratedResourceDeposit};
 use region_coordinates::RegionCoordinates;
@@ -285,7 +283,7 @@ pub fn start_generating_world(
 }
 
 pub fn world_loaded(ctx: &ReducerContext) -> bool {
-    // if there is a resources log then we already loaded a world
+    // The resource log seals an editor upload, even while finalization is pending.
     ctx.db.resources_log().version().find(0).is_some()
 }
 
@@ -460,65 +458,7 @@ pub fn insert_resources_log(ctx: &ReducerContext, resources_log: ResourcesLog) -
     if !has_role(ctx, &ctx.sender(), Role::Admin) {
         return Err("Invalid permissions".into());
     }
-
-    if world_loaded(ctx) {
-        log::info!("Skipped world generation due to World already uploaded.");
-        return Ok(());
-    }
-
-    let world_width = resources_log.world_width as i32;
-    let world_height = resources_log.world_height as i32;
-    let total_chunks = world_width * world_height;
-
-    if ctx.db.terrain_chunk_state().dimension().filter(dimensions::OVERWORLD).count() as i32 != total_chunks {
-        log::error!(
-            "Failed to insert resources log: amount of TerrainChunks does not match the given world-size. Expected: {}, got: {}",
-            total_chunks,
-            ctx.db.terrain_chunk_state().count(),
-        );
-        return Err("Failed to insert resources log: amount of TerrainChunks does not match the given world-size".into());
-    }
-
-    match ctx.db.resources_log().try_insert(resources_log) {
-        Ok(_) => {
-            log::info!("Inserted resources log")
-        }
-        Err(error) => {
-            log::error!("Failed to insert resources log: {}", error);
-            return Err(format!("Failed to insert resources log: {}", error));
-        }
-    }
-
-    //If amount of chunks is equal to total chunks
-    LocationCache::build(ctx);
-
-    ResourcesLog::populate_single_resource_chunks_info(ctx);
-
-    //Re-enable agents in case they were disabled after deleting a world
-    let mut config = ctx.db.config().version().find(0).unwrap();
-    config.agents_enabled = true;
-    ctx.db.config().version().update(config);
-
-    let cur_region = ctx.db.globals().version().find(0).expect("Missing globals").region_index;
-    let is_dev = ctx.db.config().version().find(0).expect("Missing config").env == "dev";
-    if ctx.db.region_control_info().region_id().find(cur_region).is_none() {
-        RegionControlInfo::insert_shared(
-            ctx,
-            RegionControlInfo {
-                region_id: cur_region,
-                initialized: true,
-                allow_players: is_dev,
-                allow_player_spawns: is_dev,
-            },
-            inter_module::InterModuleDestination::GlobalAndAllOtherRegions,
-        );
-    }
-
-    agents::init(ctx);
-
-    log::info!("World generated");
-
-    Ok(())
+    world_upload::enqueue(ctx, resources_log)
 }
 
 #[spacetimedb::reducer]

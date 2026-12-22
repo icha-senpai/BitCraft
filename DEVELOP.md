@@ -132,12 +132,17 @@ logs are in `ServerData/launcher-3100`.
 
    Then, in the **Setup** tab:
    - Tick **Include mob monitors** if you want NPCs and animals to move (optional, see below).
-     Leave **Place starter towns** ticked.
+     Leave **Place starter towns** ticked. Setup checks the checked-in Ruined Town blueprint
+     before resetting or uploading a world. `BITCRAFT_BLUEPRINT_PATH` still controls the
+     editable global blueprint library, but it does not override this built-in preset.
    - Click **Reset & set up environment…**. This publishes the global module and one module per region
      to your local SpacetimeDB, uploads the static data, generates and uploads the world (slow the first
      time: the world-generation cache is not in the repository) and places starter towns. It then starts
      the local services below, each in its own terminal window. Expect 5–10 minutes, longer the first
-     time while Rust and .NET build everything.
+     time while Rust and .NET build everything. The all-biomes 80×80 `Dev1x1` can take longer.
+     After terrain upload, the region finalizes terrain and ruin caches, places herds in batches,
+     and starts its agents. Setup waits for the region to finish before placing towns or
+     starting services.
 
 5. **Check the local services are running.** Setup starts them for you; the **Services** tab has a
    button for each one, so you can start (or restart) it on its own:
@@ -162,6 +167,23 @@ logs are in `ServerData/launcher-3100`.
 relay, API server and map clients (and the mob monitors, if *Mob monitors* is ticked) without
 republishing the modules. The Develop tab also republishes modules and uploads static data after you
 change them. Use **Reset & set up environment…** again for a clean world.
+
+**If a new world's finalization stalls**, don't reset or re-upload the terrain just to retry it.
+Check the region logs and the last committed phase:
+
+```sh
+spacetime sql --server http://localhost:3000 bitcraft-1 "SELECT * FROM world_upload_status"
+```
+
+Use your local host and region module name. If there is a checkpoint, correct the reported problem,
+then run `spacetime call --server http://localhost:3000 bitcraft-1 resume_world_upload` as an admin.
+Finalization runs on the server and can continue while Unity is closed. After `Ready`, use the setup
+tools to place starter towns or watchtowers if they were not placed, then **Start services**.
+This applies to fresh uploads with the batched finalizer, not an already playable save.
+
+The [world upload integration test](BitCraftServer/packages/game/utility/test_world_upload.py)
+takes `--standalone` and `--wasm` paths and starts its own disposable loopback server.
+Pass `--stress` to also run the synthetic 80×80 case.
 
 **Check that the project compiles** without opening the editor: `./compilation-check.sh`
 (set `UNITY_PATH` if Unity is not in the default Hub location).

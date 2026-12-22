@@ -15,6 +15,7 @@ pub mod river_generation_settings;
 pub mod world_definition;
 pub mod world_generator;
 pub mod world_map_definition;
+pub(crate) mod world_upload;
 
 pub mod dev_island;
 pub mod flat_world;

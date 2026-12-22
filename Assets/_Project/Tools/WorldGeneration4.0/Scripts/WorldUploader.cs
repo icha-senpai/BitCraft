@@ -260,7 +260,7 @@ namespace BitCraft.WorldGeneration_4_0
                         var sizeX = (int)args[0];
                         var sizeZ = (int)args[1];
                         var regionIndex = (byte)args[2];
-                        var regionCount = (byte)args[2];
+                        var regionCount = (byte)args[3];
                         Debug.Log($"StartGeneratingWorld: {sizeX} {sizeZ} {regionIndex} {regionCount}");
                         connection.Reducers.StartGeneratingWorld(sizeX, sizeZ, regionIndex, regionCount);
                         break;
@@ -273,12 +273,12 @@ namespace BitCraft.WorldGeneration_4_0
                         break;
                     case "insert_resources_log":
                         var resourcesLog = JsonConvert.DeserializeObject<ResourcesLog>(args[0].ToString(Formatting.None));
-                        Debug.Log($"InsertResourcesLog: {resourcesLog}");
-                        connection.Reducers.InsertResourcesLog(resourcesLog);
+                        FinalizeUpload(connection, resourcesLog);
                         break;
                     default:
                         throw new Exception($"Unexpected reducer in world gen cache file: {reducer}");
                 }
+                connection.FrameTick();
             }
         }
 
@@ -303,16 +303,25 @@ namespace BitCraft.WorldGeneration_4_0
             // FIXME: We don't call `FrameTick` on `connection` during `GenerateWorld`,
             // so if other updates are going out it won't process them, and may be dropped by the host.
             // When called by the `ServerSetupWindow`, we create the `connection`, pass it here, then throw it away after.
-            // As such, we could instead create the connection within `GenerateAndUploadWorldCallback`,
+            // As such, we could instead create the connection within the upload callback,
             // rather than keeping it alive for the duration of the `GenerateWorld` call.
             X_WorldGeneration.Instance.GenerateWorld(worldGenInfo, X_WorldGenerator.DefaultWorldGenParameters, () =>
             {
-                GenerateAndUploadWorldCallback(worldGenInfo, worldDefinition, connection, filepath);
+                ResourcesLog resourcesLog;
+                try
+                {
+                    resourcesLog = UploadGeneratedTerrain(worldGenInfo, worldDefinition, connection, filepath);
+                }
+                finally
+                {
+                    worldGenInfo.Dispose();
+                }
+                FinalizeUpload(connection, resourcesLog);
             }, immediate);
 #endif
         }
 
-        private static void GenerateAndUploadWorldCallback(X_WorldGenInfo worldGenInfo, WorldDefinition worldDefinition,
+        private static ResourcesLog UploadGeneratedTerrain(X_WorldGenInfo worldGenInfo, WorldDefinition worldDefinition,
             DbConnection connection, string filepath)
         {
             var buildings = new List<WorldGenGeneratedBuilding>();
@@ -393,40 +402,99 @@ namespace BitCraft.WorldGeneration_4_0
             }
 
             var resourcesLog = CreateResourcesLog(worldDefinition, resourceCountById);
-
-            // Register a callback on our last request which sets a flag.
-            // That way, we can wait for the request to finish before returning,
-            // to ensure that SpacetimeDB doesn't drop any of our outstanding requests when we disappear.
-            bool resourcesLogInserted = false;
-            connection.Reducers.OnInsertResourcesLog += (ctx, resourcesLog) =>
-            {
-                Debug.Log($"OnInsertResourcesLog, setting resourcesLogInserted to true: {resourcesLog}");
-                resourcesLogInserted = true;
-            };
-
-            Debug.Log($"Inserting resources log: {resourcesLog}");
-
-            Debug.Log($"InsertResourcesLog: {resourcesLog}");
-            connection.Reducers.InsertResourcesLog(resourcesLog);
             Record(filepath, "insert_resources_log", resourcesLog);
+            return resourcesLog;
+        }
 
-            // Wait for all of our requests to be completed (or rather, our last request)
-            // before dropping our connection.
-            while (!resourcesLogInserted && connection.IsActive)
+        private static void FinalizeUpload(DbConnection connection, ResourcesLog resourcesLog)
+        {
+            // A reducer acknowledgement only means the job was queued. Setup
+            // must wait for the server to finish its caches, herds, and agents.
+            var timeout = TimeSpan.FromMinutes(2);
+            var idle = System.Diagnostics.Stopwatch.StartNew();
+            bool subscribed = false;
+            bool accepted = false;
+            string failure = null;
+            WorldUploadStatus lastStatus = null;
+
+            void OnSubmitted(ReducerEventContext context, ResourcesLog _)
             {
-                // When submitting reducer requests through a connection, you *must* call `FrameTick` frequently!
-                // Otherwise the connection will let its TCP buffer grow arbitrarily large,
-                // and at some point SpacetimeDB will notice and drop the connection.
-                // Normally in a game, this is called once per frame by the network manager,
-                // but in editor scripts you must call it yourself.
-                // The safest bet is to call it every time you issue a reducer request,
-                // and also on every iteration of a loop where you do `Thread.Sleep` while waiting for an event.
-                connection.FrameTick();
-
-                System.Threading.Thread.Sleep(10);
+                switch (context.Event.Status)
+                {
+                    case Status.Committed:
+                        accepted = true;
+                        idle.Restart();
+                        break;
+                    case Status.Failed(var reason):
+                        failure = reason;
+                        break;
+                    case Status.OutOfEnergy:
+                        failure = "The resource log reducer exceeded its CPU budget.";
+                        break;
+                }
             }
 
-            worldGenInfo.Dispose();
+            connection.Reducers.OnInsertResourcesLog += OnSubmitted;
+            SubscriptionHandle subscription = null;
+            try
+            {
+                subscription = connection.SubscriptionBuilder()
+                    .OnApplied(_ => subscribed = true)
+                    .OnError((_, error) => failure = error.Message)
+                    .Subscribe(new[] { "SELECT * FROM world_upload_status" });
+
+                while (!subscribed)
+                {
+                    Pump();
+                }
+
+                idle.Restart();
+                connection.Reducers.InsertResourcesLog(resourcesLog);
+                while (true)
+                {
+                    Pump();
+                    if (!accepted)
+                        continue;
+
+                    var status = connection.Db.WorldUploadStatus.Id.Find(0);
+                    if (status == null)
+                        continue;
+                    if (status.Error != null)
+                        throw new InvalidOperationException($"World finalization paused during {status.Phase}: {status.Error}");
+                    if (status.Phase == WorldUploadPhase.Ready)
+                    {
+                        Debug.Log("World finalization complete.");
+                        return;
+                    }
+                    if (lastStatus?.Phase != status.Phase || lastStatus?.Processed != status.Processed)
+                    {
+                        lastStatus = status;
+                        idle.Restart();
+#if UNITY_EDITOR
+                        var detail = status.Total == 0 ? status.Phase.ToString() : $"{status.Phase} ({status.Processed:N0}/{status.Total:N0})";
+                        UnityEditor.EditorUtility.DisplayProgressBar("Finalizing world", detail, status.Total == 0 ? 0f : (float)status.Processed / status.Total);
+#endif
+                    }
+                }
+            }
+            finally
+            {
+                connection.Reducers.OnInsertResourcesLog -= OnSubmitted;
+                if (subscription?.IsActive == true)
+                    subscription.Unsubscribe();
+            }
+
+            void Pump()
+            {
+                if (!connection.IsActive)
+                    throw new InvalidOperationException("Disconnected while waiting for world finalization. Check the region's world_upload_status before retrying.");
+                connection.FrameTick();
+                if (failure != null)
+                    throw new InvalidOperationException($"World upload failed: {failure}");
+                if (idle.Elapsed >= timeout)
+                    throw new TimeoutException($"No world finalization progress for {timeout.TotalMinutes:N0} minutes ({lastStatus?.Phase.ToString() ?? "waiting for server"}). Check the region logs before resuming.");
+                System.Threading.Thread.Sleep(25);
+            }
         }
 
         #endregion

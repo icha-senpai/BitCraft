@@ -1,7 +1,11 @@
 use spacetimedb::{ReducerContext, Table};
 
 use crate::{
-    game::{autogen::_delete_entity::clear_entity, handlers::authentication::has_role, world_gen::resources_log::resources_log},
+    game::{
+        autogen::_delete_entity::clear_entity,
+        handlers::authentication::has_role,
+        world_gen::{resources_log::resources_log, world_upload},
+    },
     herd_state, location_cache,
     messages::{
         authentication::Role,
@@ -17,6 +21,8 @@ pub fn dev_delete_world(ctx: &ReducerContext) -> Result<(), String> {
     }
 
     spacetimedb::log::info!("dev_delete_world triggered by {}", ctx.sender());
+
+    world_upload::clear(ctx);
 
     //Delete users
     let mut users = Vec::with_capacity(100);

@@ -582,6 +582,9 @@ namespace BitCraft.Spacetime
             AddTable(WorldEntityPlacementResults = new(conn));
             AddTable(WorldRegionNameState = new(conn));
             AddTable(WorldRegionState = new(conn));
+            AddTable(WorldUploadJob = new(conn));
+            AddTable(WorldUploadStatus = new(conn));
+            AddTable(WorldUploadTimer = new(conn));
         }
     }
 
@@ -1618,6 +1621,9 @@ namespace BitCraft.Spacetime
             new QueryBuilder().From.WorldEntityPlacementResults().ToSql(),
             new QueryBuilder().From.WorldRegionNameState().ToSql(),
             new QueryBuilder().From.WorldRegionState().ToSql(),
+            new QueryBuilder().From.WorldUploadJob().ToSql(),
+            new QueryBuilder().From.WorldUploadStatus().ToSql(),
+            new QueryBuilder().From.WorldUploadTimer().ToSql(),
         }
         ;
     }
@@ -2178,6 +2184,9 @@ namespace BitCraft.Spacetime
         public global::SpacetimeDB.Table<WorldEntityPlacementResults, WorldEntityPlacementResultsCols, WorldEntityPlacementResultsIxCols> WorldEntityPlacementResults() => new("world_entity_placement_results", new WorldEntityPlacementResultsCols("world_entity_placement_results"), new WorldEntityPlacementResultsIxCols("world_entity_placement_results"));
         public global::SpacetimeDB.Table<WorldRegionNameState, WorldRegionNameStateCols, WorldRegionNameStateIxCols> WorldRegionNameState() => new("world_region_name_state", new WorldRegionNameStateCols("world_region_name_state"), new WorldRegionNameStateIxCols("world_region_name_state"));
         public global::SpacetimeDB.Table<WorldRegionState, WorldRegionStateCols, WorldRegionStateIxCols> WorldRegionState() => new("world_region_state", new WorldRegionStateCols("world_region_state"), new WorldRegionStateIxCols("world_region_state"));
+        public global::SpacetimeDB.Table<WorldUploadJob, WorldUploadJobCols, WorldUploadJobIxCols> WorldUploadJob() => new("world_upload_job", new WorldUploadJobCols("world_upload_job"), new WorldUploadJobIxCols("world_upload_job"));
+        public global::SpacetimeDB.Table<WorldUploadStatus, WorldUploadStatusCols, WorldUploadStatusIxCols> WorldUploadStatus() => new("world_upload_status", new WorldUploadStatusCols("world_upload_status"), new WorldUploadStatusIxCols("world_upload_status"));
+        public global::SpacetimeDB.Table<WorldUploadTimer, WorldUploadTimerCols, WorldUploadTimerIxCols> WorldUploadTimer() => new("world_upload_timer", new WorldUploadTimerCols("world_upload_timer"), new WorldUploadTimerIxCols("world_upload_timer"));
     }
 
     public sealed class TypedSubscriptionBuilder
@@ -2545,6 +2554,7 @@ namespace BitCraft.Spacetime
                 Reducer.EquipmentRemove args => Reducers.InvokeEquipmentRemove(eventContext, args),
                 Reducer.Extract args => Reducers.InvokeExtract(eventContext, args),
                 Reducer.ExtractStart args => Reducers.InvokeExtractStart(eventContext, args),
+                Reducer.FinalizeWorldUpload args => Reducers.InvokeFinalizeWorldUpload(eventContext, args),
                 Reducer.ForceStartAgents args => Reducers.InvokeForceStartAgents(eventContext, args),
                 Reducer.GenerateDevIsland args => Reducers.InvokeGenerateDevIsland(eventContext, args),
                 Reducer.GenerateFlatWorld args => Reducers.InvokeGenerateFlatWorld(eventContext, args),
@@ -2889,6 +2899,7 @@ namespace BitCraft.Spacetime
                 Reducer.ResourcesRegen args => Reducers.InvokeResourcesRegen(eventContext, args),
                 Reducer.RespawnInteriorNpcs args => Reducers.InvokeRespawnInteriorNpcs(eventContext, args),
                 Reducer.RespawnResourceInChunk args => Reducers.InvokeRespawnResourceInChunk(eventContext, args),
+                Reducer.ResumeWorldUpload args => Reducers.InvokeResumeWorldUpload(eventContext, args),
                 Reducer.RetrieveLostItem args => Reducers.InvokeRetrieveLostItem(eventContext, args),
                 Reducer.SaveInterModuleMessageError args => Reducers.InvokeSaveInterModuleMessageError(eventContext, args),
                 Reducer.ScrollRead args => Reducers.InvokeScrollRead(eventContext, args),

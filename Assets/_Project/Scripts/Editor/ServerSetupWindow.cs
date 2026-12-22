@@ -303,14 +303,15 @@ public class ServerSetupWindow : EditorWindow
             using (new EditorGUI.DisabledScope(regionsError != null))
             {
                 if (GUILayout.Button("Initialize regions") && HasConfirmedAction("Initialize region modules",
-                    $"Upload configuration, static data, and world terrain to all {worldDefinition.RegionMaps.Length} region modules.\nPlace starter towns: {InitializePlaceStarterTowns}.\nPlace NPC watchtowers: {InitializePlaceWatchtowers}."))
+                    $"Upload configuration, static data, and world terrain to all {worldDefinition.RegionMaps.Length} region modules.\nPlace starter towns: {InitializePlaceStarterTowns}.\nPlace NPC watchtowers: {InitializePlaceWatchtowers}.") &&
+                    StarterTownBlueprint.TryPrepare(InitializePlaceStarterTowns, out var starterTownBlueprint))
                 {
                     byte regions = (byte)worldDefinition.RegionMaps.Length;
                     var regionSize = worldDefinition.RegionMaps.First(r => r != null).Size;
                     for (int i = 0; i < regions; i++)
                     {
                         InitializeRegionInfo(GetHost(), $"{modulePrefix}-{i + 1}", (byte)(i + 1), regions, regionSize);
-                        InitializeModule(GetHost(), $"{modulePrefix}-{i + 1}", (byte)(i + 1), regions, worldDefinition.RegionMaps[i], InitializePlaceStarterTowns);
+                        InitializeModule(GetHost(), $"{modulePrefix}-{i + 1}", (byte)(i + 1), regions, worldDefinition.RegionMaps[i], starterTownBlueprint);
                     }
                     if (InitializePlaceWatchtowers)
                         PlaceWatchtowers(GetHost(), modulePrefix, worldDefinition);
@@ -321,7 +322,8 @@ public class ServerSetupWindow : EditorWindow
         using (new EditorGUI.DisabledScope(GetPopulatedWorldError(worldDefinition) != null))
         {
             if (GUILayout.Button("Place starter towns") && HasConfirmedAction("Place starter towns",
-                "Place starter towns in every region with an assigned map in the selected world definition."))
+                "Place starter towns in every region with an assigned map in the selected world definition.") &&
+                StarterTownBlueprint.TryPrepare(true, out var starterTownBlueprint))
             {
                 byte regions = (byte)worldDefinition.RegionMaps.Length;
                 for (int i = 0; i < regions; i++)
@@ -329,7 +331,7 @@ public class ServerSetupWindow : EditorWindow
                     if (worldDefinition.RegionMaps[i] != null)
                     {
                         EditorUtility.DisplayProgressBar("Placing starter towns", $"Region {i + 1}/{regions}...", 0f);
-                        PlaceStarterTown(GetHost(), $"{modulePrefix}-{i + 1}", (byte)(i + 1), regions, worldDefinition.RegionMaps[i]);
+                        PlaceStarterTown(GetHost(), $"{modulePrefix}-{i + 1}", (byte)(i + 1), regions, worldDefinition.RegionMaps[i], starterTownBlueprint);
                     }
                 }
             }
@@ -342,11 +344,12 @@ public class ServerSetupWindow : EditorWindow
         {
             if (GUILayout.Button($"{uploadLabel} region {InitializeRegionIndex}") &&
                 HasConfirmedAction("Upload region world",
-                    $"Upload configuration, static data, and world terrain to region {InitializeRegionIndex}.\nPlace starter towns: {InitializePlaceStarterTowns}.\n\nThis region must not already have terrain uploaded. Its map size must match the other regions.\nAlways test on Staging before updating Early Access.", true))
+                    $"Upload configuration, static data, and world terrain to region {InitializeRegionIndex}.\nPlace starter towns: {InitializePlaceStarterTowns}.\n\nThis region must not already have terrain uploaded. Its map size must match the other regions.\nAlways test on Staging before updating Early Access.", true) &&
+                StarterTownBlueprint.TryPrepare(InitializePlaceStarterTowns, out var starterTownBlueprint))
             {
                 var regionCount = (byte)worldDefinition.SizeSqr;
                 EditorUtility.DisplayProgressBar("Initializing region", $"Initializing region {InitializeRegionIndex}...", 0f);
-                InitializeModule(GetHost(), $"{modulePrefix}-{InitializeRegionIndex}", (byte)InitializeRegionIndex, regionCount, worldDefinition.RegionMaps[InitializeRegionIndex - 1], InitializePlaceStarterTowns);
+                InitializeModule(GetHost(), $"{modulePrefix}-{InitializeRegionIndex}", (byte)InitializeRegionIndex, regionCount, worldDefinition.RegionMaps[InitializeRegionIndex - 1], starterTownBlueprint);
             }
         }
     }
@@ -715,6 +718,9 @@ public class ServerSetupWindow : EditorWindow
 
     private void RunInitialSetup(string modulePrefix, WorldRegionDefinition worldDefinition)
     {
+        if (!StarterTownBlueprint.TryPrepare(MagicButtonPlaceStarterTowns, out var starterTownBlueprint))
+            return;
+
         //Publish all modules before intitalizing them. This prevents a race condition if relay is running
         var regionCount = (byte)worldDefinition.RegionMaps.Length;
         PublishGlobalModule(modulePrefix + "-global", true);
@@ -734,7 +740,7 @@ public class ServerSetupWindow : EditorWindow
         {
             EditorUtility.DisplayProgressBar("Region modules", $"Initializing region {i + 1}/{regionCount}...", 0f);
             InitializeRegionInfo(GetHost(), $"{modulePrefix}-{i + 1}", (byte)(i + 1), regionCount, regionSize);
-            InitializeModule(GetHost(), $"{modulePrefix}-{i + 1}", (byte)(i + 1), regionCount, worldDefinition.RegionMaps[i], MagicButtonPlaceStarterTowns);
+            InitializeModule(GetHost(), $"{modulePrefix}-{i + 1}", (byte)(i + 1), regionCount, worldDefinition.RegionMaps[i], starterTownBlueprint);
         }
 
         if (MagicButtonPlaceWatchtowers)
@@ -804,6 +810,8 @@ public class ServerSetupWindow : EditorWindow
         {
             throw new Exception("All maps must be the same size");
         }
+        if (!StarterTownBlueprint.TryPrepare(placeStarterTowns, out var starterTownBlueprint))
+            return;
 
         int count = map.RegionMaps.Length;
         for (int i = 0; i < count; i++)
@@ -816,7 +824,7 @@ public class ServerSetupWindow : EditorWindow
         {
             EditorUtility.DisplayProgressBar("Region modules", $"Initializing region {i + 1}/{count}...", 0f);
             InitializeRegionInfo(GetHost(), $"{moduleNamePrefix}-{i + 1}", (byte)(i + 1), (byte)count, regionSize);
-            InitializeModule(GetHost(), $"{moduleNamePrefix}-{i + 1}", (byte)(i + 1), (byte)count, map.RegionMaps[i], placeStarterTowns);
+            InitializeModule(GetHost(), $"{moduleNamePrefix}-{i + 1}", (byte)(i + 1), (byte)count, map.RegionMaps[i], starterTownBlueprint);
         }
     }
 
@@ -889,7 +897,7 @@ public class ServerSetupWindow : EditorWindow
         CallSetupReducer(host, module, "init_region_info", regionSize.x, regionSize.y, regionIndex, regionCount);
     }
 
-    private static void InitializeModule(string host, string module, byte regionIndex, byte regionCount, WorldDefinition worldToUpload = null, bool placeStarterTown = false)
+    private static void InitializeModule(string host, string module, byte regionIndex, byte regionCount, WorldDefinition worldToUpload = null, string starterTownBlueprint = null)
     {
         Log($"Initializing module {module}");
         EditorUtility.DisplayProgressBar("Initializing module", $"Initializing module {module}...", 0f);
@@ -903,15 +911,18 @@ public class ServerSetupWindow : EditorWindow
             worldToUpload.RegionCount = regionCount;
             EditorUtility.SetDirty(worldToUpload);
 
-            WorldUploader.GenerateAndUploadWorld(worldToUpload, conn, null, true);
-
-            // By the time `GenerateAndUploadWorld` returns, all of the reducers it requests have completed.
-            // We won't use the connection again, so it's safe to close it.
-            conn.Disconnect();
-
-            if (placeStarterTown)
+            try
             {
-                PlaceStarterTown(host, module, regionIndex, regionCount, worldToUpload);
+                WorldUploader.GenerateAndUploadWorld(worldToUpload, conn, null, true);
+            }
+            finally
+            {
+                conn.Disconnect();
+            }
+
+            if (starterTownBlueprint != null)
+            {
+                PlaceStarterTown(host, module, regionIndex, regionCount, worldToUpload, starterTownBlueprint);
             }
         }
     }
@@ -962,37 +973,17 @@ public class ServerSetupWindow : EditorWindow
         CallSetupReducer(host, module, "import_region_sign_in_parameters", regionSignInParameters);
     }
 
-    private static void PlaceStarterTown(string host, string module, byte regionIndex, byte regionCount, WorldDefinition map)
+    private static void PlaceStarterTown(string host, string module, byte regionIndex, byte regionCount, WorldDefinition map, string blueprintJson)
     {
-#if BITCRAFT_PRODUCTION
-        Debug.LogError("Blueprints are disabled by BITCRAFT_PRODUCTION define. Placing ruined towns will fail");
-#endif
-
-        Log("Placing starter town...");
-        Log($"  Connecting to {host} - {module}");
-        var conn = GetDbConnection(host, module);
-
         //Calculate region center
         var regionCoord = RegionCoordinates.FromRegionIndex(regionIndex, (byte)Mathf.Sqrt(regionCount));
         var offset = new Vector2Int(regionCoord.X, regionCoord.Z);
         var center = (Vector2Int.one + offset * 2) * map.Size * 32 * 3 / 2;
         var coord = new SmallHexTileMessage(center.x, center.y, Dimensions.OVERWORLD).ToOffsetCoordinates();
-        Log($"  Placing ruined town at {new BitCraft.SmallHexTile(coord)}");
-        //Flatten ground
-        var blueprintJson = BlueprintManager.LoadAsString("Flat (Ruined Town)", true);
-        var settingsJson = Newtonsoft.Json.JsonConvert.SerializeObject(BlueprintManager.BlueprintSettings.Default);
-        conn.Reducers.BlueprintPlace(coord, blueprintJson, settingsJson, 0, 0);
-        //Place building
-        conn.Reducers.CheatBuildingPlace(new PlayerProjectSitePlaceRequest(coord, 1989227677, 0, 0));
+        Log($"Placing ruined town on {module} at {new BitCraft.SmallHexTile(coord)}");
 
-        for (int i = 0; i < 10; i++)
-        {
-            System.Threading.Thread.Sleep(50);
-            conn.FrameTick();
-        }
-        conn.Disconnect();
-        Log("  Disconnecting");
-
+        // Each call must commit before the next step (building placement or service startup).
+        StarterTownBlueprint.Place(coord, blueprintJson, (reducer, args) => CallSetupReducer(host, module, reducer, args));
     }
 
     private void PlaceWatchtowers(string host, string modulePrefix, WorldRegionDefinition worldDefinition)

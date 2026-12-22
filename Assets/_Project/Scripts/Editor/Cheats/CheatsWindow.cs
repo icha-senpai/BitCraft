@@ -428,11 +428,10 @@ namespace BitCraft.Cheats
                 CheatCommands.ClearBuffsAndDebuffs(playerId);
             }
 
-            if (GUILayout.Button("Place Ruined Town"))
+            if (GUILayout.Button("Place Ruined Town") && StarterTownBlueprint.TryPrepare(true, out var blueprintJson))
             {
                 //Flatten ground
                 var playerPos = Player.Local.LargeHexTileCoordinates.CenterTile;
-                var blueprintJson = BlueprintManager.LoadAsString("Flat (Ruined Town)", true);
                 var settingsJson = Newtonsoft.Json.JsonConvert.SerializeObject(BlueprintManager.BlueprintSettings.Default);
                 SpacetimeService.conn.Reducers.BlueprintPlace(playerPos, blueprintJson, settingsJson, 0, 0);
                 //Place building
